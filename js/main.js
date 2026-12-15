@@ -18,7 +18,7 @@ const mixColor = (a, b, t) => a.map((v, i) => lerp(v, b[i], t));
 
 /* ── language ─────────────────────────────────────────────── */
 // The name is written in the language of the page.
-const nameFace = () => (root.lang === 'ar' ? { text: 'لافي', font: 'Rakkas', dir: 'rtl' } : { text: 'Lafy', font: 'Gloock', dir: 'ltr' });
+const nameFace = () => (root.lang === 'ar' ? { text: 'مواقع وتطبيقات', font: 'Rakkas', dir: 'rtl' } : { text: 'Websites and apps', font: 'Gloock', dir: 'ltr' });
 const langHooks = [];
 function applyLang() {
   const ar = root.lang === 'ar';

@@ -164,7 +164,8 @@ html.plain .gauge { display: none; }
   color: #ffe7c2;
   transition: color .5s;
 }
-html[lang="en"] .name { font-family: "Gloock", "Rakkas", serif; line-height: .84; }
+.name { font-size: min(var(--name), calc((100vw - 48px) / 5.1)); white-space: nowrap; }
+html[lang="en"] .name { font-family: "Gloock", "Rakkas", serif; line-height: .84; font-size: min(var(--name), calc((100vw - 48px) / 8.6)); }
 html:not(.plain) .name { color: transparent; }
 html.gl-ready .name { color: rgb(255 214 170 / calc(var(--ghost, 0) * .2)); transition: none; }
 .who { font: 500 14px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ember); margin-top: min(calc(var(--name) * .3), 7svh); }

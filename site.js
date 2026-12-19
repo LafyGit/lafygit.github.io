@@ -23,6 +23,7 @@
     var addr = 'lafyalmutlaq@gmail.com';
     var done = function () {
       copy.classList.add('done');
+      document.dispatchEvent(new CustomEvent('lafy:copied'));
       clearTimeout(copy._t);
       copy._t = setTimeout(function () { copy.classList.remove('done'); }, 1800);
     };
@@ -60,6 +61,124 @@
     a.addEventListener('mouseenter', on); a.addEventListener('focus', on);
     a.addEventListener('mouseleave', off); a.addEventListener('blur', off);
   });
+
+  // ── Play layer ──
+  var fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  // Confetti in the nine colours, from wherever you clicked.
+  var cv = document.querySelector('.burst'), cx = cv && cv.getContext('2d'), parts = [], spinning = false;
+  function burst(x, y, n) {
+    if (!cx) return;
+    var dpr = Math.min(devicePixelRatio || 1, 2);
+    if (cv.width !== innerWidth * dpr) { cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+    for (var i = 0; i < (n || 46); i++) {
+      var a = Math.random() * Math.PI * 2, sp = 3 + Math.random() * 7;
+      parts.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 5, r: 3 + Math.random() * 6, c: colours[i % colours.length], life: 0 });
+    }
+    if (!spinning) { spinning = true; requestAnimationFrame(step); }
+  }
+  function step() {
+    cx.clearRect(0, 0, innerWidth, innerHeight);
+    parts = parts.filter(function (p) { return p.life < 150 && p.y < innerHeight + 40; });
+    parts.forEach(function (p) {
+      p.life++; p.vy += .32; p.vx *= .985; p.x += p.vx; p.y += p.vy;
+      if (p.y > innerHeight - p.r && p.vy > 0) { p.y = innerHeight - p.r; p.vy *= -.55; p.vx *= .8; }
+      cx.globalAlpha = Math.max(0, 1 - p.life / 150);
+      cx.fillStyle = p.c; cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 7); cx.fill();
+    });
+    if (parts.length) requestAnimationFrame(step); else { spinning = false; cx.clearRect(0, 0, innerWidth, innerHeight); }
+  }
+  dots.forEach(function (d) {
+    d.addEventListener('click', function () {
+      var r = d.getBoundingClientRect();
+      di = (di + 1) % colours.length; setDot(colours[di]);
+      burst(r.left + r.width / 2, r.top + r.height / 2, 60);
+    });
+  });
+  document.addEventListener('lafy:copied', function () {
+    var r = copy.getBoundingClientRect(); burst(r.left + r.width / 2, r.top, 36);
+  });
+
+  // Jumping to an app from the top rings its tile and replays its intro.
+  icons.forEach(function (a) {
+    a.addEventListener('click', function () {
+      var li = document.querySelector(a.getAttribute('href'));
+      if (!li) return;
+      setTimeout(function () {
+        li.classList.remove('ping'); void li.offsetWidth; li.classList.add('ping');
+        var t = li.querySelector('.tile'); if (t && t._loop) { replay(t); restart(t); }
+      }, 550);
+    });
+  });
+
+  // Scroll: progress bar, the hero's icons scattering, and the wordmark band.
+  var intro = document.querySelector('.intro'), track = document.querySelector('.band-track'), run = document.querySelector('.band-run');
+  icons.forEach(function (a, i) {
+    var col = i % 3 - 1, row = Math.floor(i / 3) - 1;
+    a.style.setProperty('--px', (col * 48 + (i % 2 ? 16 : -12)).toFixed(0));
+    a.style.setProperty('--py', (row * 34 + 30 + i * 5).toFixed(0));
+    a.style.setProperty('--pr', ((i % 2 ? 1 : -1) * (8 + i * 2)).toFixed(0));
+  });
+  var lastY = scrollY, skew = 0, drift = 0, lastT = performance.now(), bandOn = false;
+  function frame(t) {
+    var y = scrollY, dt = Math.min(64, t - lastT); lastT = t;
+    var max = document.documentElement.scrollHeight - innerHeight;
+    root.style.setProperty('--sp', max > 0 ? (y / max).toFixed(4) : 0);
+    if (intro) intro.style.setProperty('--hp', Math.min(1, Math.max(0, y / (intro.offsetHeight + intro.offsetTop))).toFixed(3));
+    var v = y - lastY; lastY = y;
+    skew += (Math.max(-9, Math.min(9, v * .35)) - skew) * .18;
+    if (bandOn && run) {
+      drift += dt * .025;
+      var w = run.offsetWidth, x = -((y * .55 + drift) % w);
+      track.style.setProperty('--bx', x.toFixed(1) + 'px');
+      track.style.setProperty('--bs', (-skew).toFixed(2) + 'deg');
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  if (track) new IntersectionObserver(function (e) { bandOn = e[0].isIntersecting; }).observe(track);
+
+  // Pointer: the follower dot, the light on the tiles, a magnetic WhatsApp button.
+  if (fine) {
+    var cur = document.querySelector('.cur'), mx = -200, my = -200, fx = -200, fy = -200;
+    function ink(hex) {
+      var n = parseInt(hex.slice(1), 16), r = n >> 16, g = n >> 8 & 255, b = n & 255;
+      return (r * 299 + g * 587 + b * 114) / 1000 > 150 ? '#000' : '#fff';
+    }
+    addEventListener('pointermove', function (e) {
+      mx = e.clientX; my = e.clientY; cur.classList.add('on');
+      var card = e.target.closest && e.target.closest('.apps a');
+      if (card) {
+        var c = card.getAttribute('data-c');
+        cur.className = 'cur on tile'; cur.style.setProperty('--cc', c); cur.style.setProperty('--ct', ink(c));
+      } else {
+        cur.className = 'cur on' + (e.target.closest && e.target.closest('a, button, .dot, .band') ? ' link' : '');
+        cur.style.removeProperty('--cc');
+      }
+    }, { passive: true });
+    document.addEventListener('pointerleave', function () { cur.classList.remove('on'); });
+    (function follow() {
+      fx += (mx - fx) * .22; fy += (my - fy) * .22;
+      cur.style.setProperty('--cx', fx.toFixed(1) + 'px'); cur.style.setProperty('--cy', fy.toFixed(1) + 'px');
+      requestAnimationFrame(follow);
+    })();
+    [].slice.call(document.querySelectorAll('.apps a')).forEach(function (a) {
+      var tile = a.querySelector('.tile');
+      a.addEventListener('pointermove', function (e) {
+        var r = tile.getBoundingClientRect();
+        tile.style.setProperty('--gx', ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%');
+        tile.style.setProperty('--gy', ((e.clientY - r.top) / r.height * 100).toFixed(1) + '%');
+      });
+    });
+    var btn = document.querySelector('.btn');
+    if (btn) {
+      btn.addEventListener('pointermove', function (e) {
+        var r = btn.getBoundingClientRect();
+        btn.style.translate = ((e.clientX - r.left - r.width / 2) * .22).toFixed(1) + 'px ' + ((e.clientY - r.top - r.height / 2) * .3).toFixed(1) + 'px';
+      });
+      btn.addEventListener('pointerleave', function () { btn.style.translate = ''; });
+    }
+  }
 
   // Tiles lean a few degrees toward the pointer.
   if (matchMedia('(hover: hover) and (pointer: fine)').matches) {

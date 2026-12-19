@@ -40,6 +40,45 @@
   // Motion. With reduced motion every tile keeps its finished frame and nothing below runs.
   if (root.classList.contains('still') || !('IntersectionObserver' in window)) return;
 
+  // The full stop: it walks through the nine apps' colours, and takes the colour of any icon you point at.
+  var dots = [].slice.call(document.querySelectorAll('.dot'));
+  var icons = [].slice.call(document.querySelectorAll('.icons a[data-dot]'));
+  var colours = icons.map(function (a) { return a.getAttribute('data-dot'); });
+  var di = colours.indexOf(getComputedStyle(root).getPropertyValue('--dot').trim()), held = false;
+  function setDot(c) {
+    root.style.setProperty('--dot', c);
+    dots.forEach(function (d) { d.classList.remove('pop'); void d.offsetWidth; d.classList.add('pop'); });
+  }
+  setInterval(function () {
+    if (held || document.hidden || !colours.length) return;
+    di = (di + 1) % colours.length;
+    setDot(colours[di]);
+  }, 2200);
+  icons.forEach(function (a, i) {
+    var on = function () { held = true; di = i; setDot(colours[i]); };
+    var off = function () { held = false; };
+    a.addEventListener('mouseenter', on); a.addEventListener('focus', on);
+    a.addEventListener('mouseleave', off); a.addEventListener('blur', off);
+  });
+
+  // Tiles lean a few degrees toward the pointer.
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    [].slice.call(document.querySelectorAll('.apps a')).forEach(function (a) {
+      var tile = a.querySelector('.tile'), raf = 0;
+      a.addEventListener('pointermove', function (e) {
+        if (raf) return;
+        raf = requestAnimationFrame(function () {
+          raf = 0;
+          var r = tile.getBoundingClientRect();
+          var x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+          tile.style.setProperty('--ry', (x * 5).toFixed(2) + 'deg');
+          tile.style.setProperty('--rx', (y * -4).toFixed(2) + 'deg');
+        });
+      });
+      a.addEventListener('pointerleave', function () { tile.style.removeProperty('--rx'); tile.style.removeProperty('--ry'); });
+    });
+  }
+
   // Sudoku Squads' Welcome demo: the app's own claim order (GIV shuffled with mulberry32, seed 11),
   // one cell every 620 ms, squads by k % 5, and an eight-step pause before the board clears.
   var ORDER = [57, 15, 17, 75, 43, 2, 24, 69, 50, 63, 73, 54, 34, 7, 65, 5, 72, 74, 23, 3, 56, 51, 11, 48, 32, 33, 18, 59, 28, 70, 64, 21, 22, 16, 10, 8, 58, 40, 26, 52, 30, 29, 77, 37, 6, 38, 62, 46, 47, 78, 42];

@@ -32,6 +32,15 @@ body {
 html[lang="ar"] body { line-height: 1.85; }
 
 a { color: inherit; }
+::selection { background: var(--dot); color: #fff; }
+
+/* The signature: most of the apps' wordmarks end in a full stop (pocket heist., جَذر., FT., Footies.),
+   so mine does too. It takes each app's colour in turn, or the colour of the icon you point at. */
+:root { --dot: #c85038; }
+.dot { display: inline-block; width: .17em; height: .17em; margin-inline-start: .05em; border-radius: 50%; background: var(--dot); transition: background-color .4s var(--out); }
+.mark .dot { width: .26em; height: .26em; margin-inline-start: .08em; }
+.dot.pop { animation: dotPop .55s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes dotPop { 35% { transform: translateY(-.32em) scale(1.2); } 70% { transform: translateY(.03em) scale(.94, 1.06); } }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
 ul { list-style: none; margin: 0; padding: 0; }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -58,8 +67,8 @@ main, .foot { max-width: 1320px; margin: 0 auto; padding: 0 var(--pad); }
   display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 40px 64px; align-items: end;
 }
 h1 { margin: 0; font-weight: 800; font-size: clamp(56px, 11.2vw, 168px); line-height: .9; letter-spacing: -.045em; }
-h1 .row { display: block; }
-html[lang="ar"] h1 { letter-spacing: 0; line-height: 1.12; font-size: clamp(56px, 10.6vw, 160px); }
+h1 .row { display: block; white-space: nowrap; }
+html[lang="ar"] h1 { letter-spacing: 0; line-height: 1.12; font-size: clamp(54px, 10vw, 150px); }
 html.js h1 .row { overflow: visible clip; padding: .12em 0 .2em; margin: -.12em 0 -.2em; }
 html.js h1 .row > span { display: inline-block; animation: rowUp .9s var(--out) both; }
 html.js h1 .row + .row > span { animation-delay: .09s; }
@@ -69,7 +78,9 @@ html[lang="ar"] .who { line-height: 1.8; }
 
 /* The nine real app icons, each a link to its tile. */
 .icons { display: grid; grid-template-columns: repeat(3, clamp(68px, 7.4vw, 104px)); gap: clamp(10px, 1.1vw, 16px); }
-.icons a { display: block; border-radius: 22.4%; transition: translate .35s var(--out), rotate .35s var(--out); }
+.icons a { display: flex; flex-direction: column; align-items: center; gap: 7px; min-width: 0; text-decoration: none; border-radius: 22.4%; transition: translate .35s var(--out), rotate .35s var(--out); }
+.icons .lbl { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 400; line-height: 1.3; color: var(--muted); }
+.icons a:hover .lbl { color: var(--ink); }
 .icons img { display: block; width: 100%; height: auto; border-radius: 22.4%; box-shadow: 0 0 0 1px rgba(0, 0, 0, .08); }
 .icons a:hover { translate: 0 -6px; rotate: -4deg; }
 .icons a:nth-child(even):hover { rotate: 4deg; }
@@ -102,7 +113,7 @@ html[lang="ar"] .line { line-height: 1.75; }
 /* ── Tiles: shared ────────────────────── */
 .tile {
   position: relative; display: block; aspect-ratio: 4 / 3; overflow: hidden; isolation: isolate;
-  container-type: inline-size; line-height: 1; border-radius: 3px;
+  container-type: inline-size; line-height: 1; border-radius: 6px;
 }
 :where(.tile b, .tile i, .spec b, .spec i) { font-weight: 400; font-style: normal; }
 .tile:not(.live), .tile:not(.live) *, .tile:not(.live) *::before, .tile:not(.live) *::after,
@@ -386,7 +397,7 @@ html[lang="ar"] .line { line-height: 1.75; }
 .make h3 { margin: 18px 0 0; font-weight: 600; font-size: 19px; line-height: 1.3; }
 .make .line { margin: 6px 0 0; }
 .proof { margin: 10px 0 0; font-size: 15px; font-weight: 400; }
-.spec { position: relative; display: block; aspect-ratio: 4 / 3; overflow: hidden; border: 1px solid var(--rule); border-radius: 3px; background: #fff; container-type: inline-size; line-height: 1; }
+.spec { position: relative; display: block; aspect-ratio: 4 / 3; overflow: hidden; border: 1px solid var(--rule); border-radius: 6px; background: #fff; container-type: inline-size; line-height: 1; }
 
 /* Websites: the same page, flipping between English and Arabic. Everything mirrors except the browser itself. */
 .sp-web { direction: ltr; --shift: 0s; }
@@ -514,6 +525,7 @@ html[lang="ar"] .pitch .lead { letter-spacing: 0; line-height: 1.6; }
 @media (max-width: 1100px) {
   .intro { grid-template-columns: minmax(0, 1fr); }
   .icons { grid-template-columns: repeat(9, minmax(0, 1fr)); max-width: 720px; }
+  .icons .lbl { display: none; }
   .apps, .make { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hire { grid-template-columns: 1fr; }
 }
@@ -528,3 +540,12 @@ html[lang="ar"] .pitch .lead { letter-spacing: 0; line-height: 1.6; }
   .prices td:last-child { font-size: 14px; }
   .foot { flex-direction: column; }
 }
+
+/* Pointer-only extras: home-screen jiggle on the icons, and tiles that lean toward the cursor. */
+@media (hover: hover) and (pointer: fine) {
+  .icons:hover img { animation: jiggle .26s ease-in-out calc(var(--i) * -47ms) infinite alternate; }
+  .icons a:hover img { animation: none; }
+  .apps .tile { transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--ty, 0px)); transition: transform .6s var(--out); }
+  .apps a:hover .tile { --ty: -4px; transition-duration: .2s; }
+}
+@keyframes jiggle { from { rotate: -1.8deg; } to { rotate: 1.8deg; } }

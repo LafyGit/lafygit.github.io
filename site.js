@@ -41,22 +41,24 @@
   // App tiles: flip through each app's screens with the arrows, the dots or a swipe.
   var devs = [].slice.call(document.querySelectorAll('[data-dev]'));
   devs.forEach(function (t) {
-    var n = t.querySelectorAll('.track img').length, caps = t.querySelectorAll('.caps b'), dots = t.querySelectorAll('.dots i');
+    var n = t.querySelector('.track').children.length, caps = t.querySelectorAll('.caps b'), dots = t.querySelectorAll('.dots i');
     t._k = 0; t._touched = 0;
     t._go = function (i, user) {
       t._k = (i + n) % n; t.style.setProperty('--k', t._k);
       [].forEach.call(caps, function (c, j) { c.classList.toggle('on', j === t._k); });
       [].forEach.call(dots, function (d, j) { d.classList.toggle('on', j === t._k); });
+      t.classList.toggle('at-demo', t._k === 0);
       if (user) t._touched = Date.now();
     };
     t.querySelector('.prev').addEventListener('click', function () { t._go(t._k - 1, true); });
     t.querySelector('.next').addEventListener('click', function () { t._go(t._k + 1, true); });
-    var ph = t.querySelector('.phone'), x0 = null;
-    ph.addEventListener('pointerdown', function (e) { x0 = e.clientX; });
+    // Swipe sideways on the phone to change screens. Taps go to the demo inside.
+    var ph = t.querySelector('.phone'), x0 = null, y0 = 0;
+    ph.addEventListener('pointerdown', function (e) { x0 = e.target.closest('input, .xft-sug') ? null : e.clientX; y0 = e.clientY; });
     ph.addEventListener('pointerup', function (e) {
       if (x0 === null) return;
-      var dx = e.clientX - x0; x0 = null;
-      t._go(Math.abs(dx) > 24 ? t._k + (dx < 0 ? 1 : -1) : t._k + 1, true);
+      var dx = e.clientX - x0, dy = e.clientY - y0; x0 = null;
+      if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.5) t._go(t._k + (dx < 0 ? 1 : -1), true);
     });
   });
 
@@ -122,13 +124,6 @@
     var r = copy.getBoundingClientRect(); burst(r.left + r.width / 2, r.top, 36);
   });
 
-  // The phones turn their own pages while in view, unless you've just used them or are pointing at them.
-  setInterval(function () {
-    if (document.hidden) return;
-    devs.forEach(function (t) {
-      if (t.classList.contains('live') && !t.matches(':hover') && Date.now() - t._touched > 8000) t._go(t._k + 1);
-    });
-  }, 3400);
 
   // Jumping to an app from the top rings its tile and replays its intro.
   icons.forEach(function (a) {
@@ -194,7 +189,7 @@
       requestAnimationFrame(follow);
     })();
     [].slice.call(document.querySelectorAll('.apps li')).forEach(function (a) {
-      var tile = a.querySelector('.tile');
+      var tile = a.querySelector('.tile'); if (!tile) return;
       a.addEventListener('pointermove', function (e) {
         var r = tile.getBoundingClientRect();
         tile.style.setProperty('--gx', ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%');
@@ -216,4 +211,41 @@
   var slot = document.querySelector('.slot');
   if (slot) slot.addEventListener('click', function () { var r = slot.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.width / 2, 40); });
 
+
+  // Tiles and specimens play while they're on screen, and stop when they leave.
+  var items = [].slice.call(document.querySelectorAll('[data-live]'));
+  items.forEach(function (el) {
+    el._loop = parseInt(el.getAttribute('data-loop') || '0', 10);
+    var card = el.closest('a');
+    if (card && el._loop) {
+      // Pointing at a card plays its intro again.
+      card.addEventListener('mouseenter', function () {
+        if (Date.now() - (el._ran || 0) > 1200) { replay(el); restart(el); }
+      });
+    }
+  });
+  function replay(el) {
+    el.classList.remove('run');
+    void el.offsetWidth; // restart the CSS animations
+    el.classList.add('run');
+    el._ran = Date.now();
+  }
+  function start(el) { if (el._loop && !el._loopT) el._loopT = setInterval(function () { replay(el); }, el._loop); }
+  function stop(el) { clearInterval(el._loopT); el._loopT = null; }
+  function restart(el) { stop(el); if (el.classList.contains('live')) start(el); }
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      var el = e.target;
+      if (e.isIntersecting) {
+        el.classList.add('live');
+        if (!el._seen) { el._seen = true; if (el._loop || el.hasAttribute('data-intro')) replay(el); }
+        if (!document.hidden) start(el);
+      } else { el.classList.remove('live'); stop(el); }
+    });
+  }, { threshold: 0.25 });
+  items.forEach(function (el) { io.observe(el); });
+  // Nothing ticks in a background tab.
+  document.addEventListener('visibilitychange', function () {
+    items.forEach(function (el) { if (document.hidden) stop(el); else if (el.classList.contains('live')) start(el); });
+  });
 })();

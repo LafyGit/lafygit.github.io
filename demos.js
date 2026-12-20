@@ -1,0 +1,460 @@
+// Small playable versions of each app, one per phone on the portfolio.
+// Every word, puzzle and rule here comes from the app's own content files. Bots are always labelled.
+(function () {
+  'use strict';
+
+  function h(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+  function tap(el, f) { el.addEventListener('click', function (e) { e.stopPropagation(); f(e); }); return el; }
+  function btn(cls, txt, f) { var b = h('button', cls, txt); b.type = 'button'; return tap(b, f); }
+  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  var AD = '٠١٢٣٤٥٦٧٨٩';
+  function ar(n) { return String(n).replace(/\d/g, function (d) { return AD[d]; }); }
+  function tileOf(r) { return r.closest('.dev'); }
+  // A demo is "on stage" when its phone is in view and showing the demo, not a screenshot.
+  function onStage(r) { var t = tileOf(r); return !!t && !!t._seenNow && !(t._k > 0) && !document.hidden; }
+  function every(ms, r, f) { return setInterval(function () { if (onStage(r)) f(); }, ms); }
+  var D = {};
+
+  /* ── KRILLER: drop your answers and sink. ── */
+  D.kriller = function (r) {
+    var depth, round, left, started, timer;
+    var top = h('div', 'xkr-top'), dEl = h('b', 'xkr-depth'), cEl = h('b', 'xkr-clock');
+    var tape = h('div', 'xkr-tape');
+    top.append(dEl, cEl);
+    var sea = h('div', 'xkr-sea'), layer = h('div', 'xkr-layer');
+    [['most colour has', 'drained to blue', 9], ['THE TWILIGHT', 'ZONE', 20], ['lanternfish hide down', 'here by day', 30]].forEach(function (n, i) {
+      var p = h('p', 'xkr-note xkr-n' + i); p.append(h('span', null, n[0]), h('span', null, n[1])); p.style.top = n[2] + 'em'; layer.append(p);
+    });
+    var krill = h('i', 'xkr-krill'), cable = h('i', 'xkr-cable');
+    sea.append(layer, cable, krill);
+    var form = h('form', 'xkr-bar'), lab = h('label', 'xkr-lab'), inp = h('input', 'xkr-in'), go = h('button', 'xkr-go', 'DROP');
+    inp.maxLength = 18; inp.autocomplete = 'off'; inp.spellcheck = false; inp.placeholder = 'type any word'; inp.setAttribute('aria-label', 'Your answer');
+    form.append(lab, inp, go);
+    var note = h('p', 'xkr-note2', 'In the app, rarer answers sink deeper. Here, every answer drops 30m.');
+    var end = h('div', 'xkr-end');
+    r.append(top, tape, sea, form, note, end);
+
+    function paint() {
+      dEl.textContent = 'DEPTH ' + depth + 'm';
+      cEl.textContent = '0:' + (left < 10 ? '0' : '') + left;
+      lab.textContent = 'PROMPT ' + Math.min(round + 1, 5) + ' OF 5';
+      layer.style.transform = 'translateY(' + (-depth / 10) + 'em)';
+      cable.style.height = 'calc(' + (3 + Math.min(depth, 150) / 15) + 'em)';
+      krill.style.top = (3 + Math.min(depth, 150) / 15) + 'em';
+    }
+    function reset() {
+      depth = 0; round = 0; left = 25; started = false; tape.textContent = '';
+      for (var i = 0; i < 5; i++) tape.append(h('i'));
+      end.classList.remove('on'); end.textContent = ''; form.hidden = false; inp.value = ''; paint();
+    }
+    function next(gotAnswer, word) {
+      var slot = tape.children[round];
+      if (gotAnswer) { depth += 30; slot.textContent = word.slice(0, 6).toUpperCase(); slot.className = 'got'; }
+      else { slot.textContent = '—'; slot.className = 'miss'; }
+      round++; left = 25; inp.value = '';
+      krill.classList.remove('drop'); void krill.offsetWidth; krill.classList.add('drop');
+      paint();
+      if (round === 5) finish();
+    }
+    function finish() {
+      started = false; form.hidden = true; end.textContent = '';
+      var card = h('div', 'xkr-card');
+      card.append(h('b', 'xkr-c1', 'KRILLER · DEMO TAPE'), h('span', 'xkr-c2', 'FINAL DEPTH'), h('b', 'xkr-c3', depth + 'm'));
+      end.append(card, btn('xkr-again', 'Dive again', reset));
+      end.classList.add('on');
+    }
+    form.addEventListener('submit', function (e) {
+      e.preventDefault(); var w = inp.value.trim();
+      if (!w) { inp.focus(); return; }
+      started = true; next(true, w);
+    });
+    inp.addEventListener('input', function () { started = true; });
+    timer = every(1000, r, function () {
+      if (!started || round >= 5) return;
+      left--; if (left <= 0) next(false); else paint();
+    });
+    reset();
+  };
+
+  /* ── Sudoku Squads: you and a labelled bot race for the empty cells. ── */
+  D['sudoku-squads'] = function (r) {
+    var sol, cells, sel, mine, bot, hearts, started, over;
+    var head = h('div', 'xss-head'), you = h('b', 'xss-you'), them = h('b', 'xss-bot'), hp = h('span', 'xss-hearts');
+    head.append(you, hp, them);
+    var grid = h('div', 'xss-grid'), pad = h('div', 'xss-pad'), msg = h('p', 'xss-msg');
+    for (var d = 1; d <= 9; d++) (function (d) { pad.append(btn('xss-k', String(d), function () { play(d); })); })(d);
+    r.append(head, grid, msg, pad);
+
+    function solution() {
+      var digits = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+      var rows = [].concat.apply([], shuffle([0, 1, 2]).map(function (b) { return shuffle([0, 1, 2]).map(function (x) { return b * 3 + x; }); }));
+      var cols = [].concat.apply([], shuffle([0, 1, 2]).map(function (b) { return shuffle([0, 1, 2]).map(function (x) { return b * 3 + x; }); }));
+      var s = [];
+      for (var i = 0; i < 81; i++) { var rr = rows[(i / 9) | 0], cc = cols[i % 9]; s.push(digits[(rr * 3 + ((rr / 3) | 0) + cc) % 9]); }
+      return s;
+    }
+    function paint() {
+      you.textContent = 'YOU ★ ' + mine; them.textContent = 'BOT ■ ' + bot;
+      hp.textContent = '♥♥♥'.slice(0, hearts) + '♡♡♡'.slice(0, 3 - hearts);
+    }
+    function reset() {
+      sol = solution(); mine = 0; bot = 0; hearts = 3; started = false; over = false; sel = -1; grid.textContent = '';
+      var open = shuffle(Array.apply(null, Array(81)).map(function (_, i) { return i; })).slice(0, 16);
+      cells = sol.map(function (v, i) {
+        var c = btn('xss-c', '', function () { pick(i); });
+        if (open.indexOf(i) < 0) { c.textContent = v; c.classList.add('given'); c.disabled = true; }
+        else c.setAttribute('aria-label', 'Empty cell');
+        grid.append(c); return c;
+      });
+      msg.textContent = 'Pick an empty cell, then a number.'; msg.className = 'xss-msg'; paint();
+    }
+    function empties() { return cells.map(function (c, i) { return i; }).filter(function (i) { return !cells[i].textContent; }); }
+    function pick(i) {
+      if (over) return; started = true; sel = i;
+      cells.forEach(function (c, j) { c.classList.toggle('sel', j === i); });
+    }
+    function claim(i, who) {
+      var c = cells[i]; c.textContent = sol[i]; c.disabled = true; c.classList.remove('sel'); c.classList.add(who);
+      if (who === 'me') mine++; else bot++;
+      if (sel === i) sel = -1;
+      paint(); if (!empties().length) done();
+    }
+    function play(d) {
+      if (over || sel < 0 || cells[sel].textContent) return;
+      if (sol[sel] === d) claim(sel, 'me');
+      else {
+        var c = cells[sel]; c.classList.remove('bad'); void c.offsetWidth; c.classList.add('bad');
+        hearts--; paint(); msg.textContent = 'Not ' + d + '. Hearts left: ' + hearts + '.';
+        if (!hearts) { over = true; msg.textContent = 'Out of hearts. The bot takes the rest.'; var e = empties(); e.forEach(function (i) { claim(i, 'bt'); }); }
+      }
+    }
+    function done() {
+      over = true; msg.className = 'xss-msg end';
+      msg.textContent = mine > bot ? 'Your squad wins ' + mine + '–' + bot + '!' : mine < bot ? 'The bot wins ' + bot + '–' + mine + '.' : 'A draw, ' + mine + '–' + bot + '.';
+      msg.append(' ', btn('xss-again', 'Play again', reset));
+    }
+    every(2600, r, function () {
+      if (!started || over) return;
+      var e = empties().filter(function (i) { return i !== sel; });
+      if (e.length) claim(e[(Math.random() * e.length) | 0], 'bt');
+    });
+    reset();
+  };
+
+  /* ── مشوار العمر: three moments from the office storyline. ── */
+  var MW = [
+    { p: 'أول يوم دوام. عرفوني على الكل، وكل واحد يسألني نفس السؤال: "قريب مين؟"', c: [
+      ['قلت: ما أحد', 'سكتوا، وحطوا مكتبي عند الطابعة.'],
+      ['قلت: قريب المدير', 'بعد ساعة جا المدير يسلم علي: "قريبي من وين؟"'],
+      ['قلت: خالي أبو فهد', 'الكل وقف، وجابوا لي قهوة. للحين ما أدري مين خالي.']] },
+    { p: 'اجتماع ساعتين، كله عن: متى نسوي الاجتماع الجاي.', c: [
+      ['اقترحت موعد', 'شكلوا لجنة تدرس الموعد، وأنا رئيسها.'],
+      ['قلت: تخلص برسالة', 'سووا اجتماع يناقشون اقتراحي.']] },
+    { p: 'كتبت رسالة أتطنز فيها على شكل المدير، وضغطت إرسال. طلعت في قروب الشغل كله.', c: [
+      ['حذفتها بسرعة', 'نقلوني الأرشيف، بدون شباك.', 'المدير رد قبل الحذف: "كمّل، وش فيه شكلي؟" والكل كتب: "تم."'],
+      ['قلت: جوالي مخترق', 'طلبوا يشوفون الجوال. الرسالة اللي قبلها كانت أقوى.'],
+      ['استقلت قبل ما يردون', 'رجعت ثاني يوم. ما أحد قرأها.']] },
+  ];
+  D.mishwar = function (r) {
+    var i = 0, sign = h('b', 'xmw-sign', 'الدوام'), card = h('div', 'xmw-card'), step = h('span', 'xmw-step');
+    r.append(sign, step, card);
+    function show() {
+      var m = MW[i]; card.textContent = ''; step.textContent = ar(i + 1) + ' من ' + ar(MW.length);
+      card.append(h('p', 'xmw-p', m.p));
+      var cs = h('div', 'xmw-cs');
+      m.c.forEach(function (c) { cs.append(btn('xmw-c', c[0], function () { out(c); })); });
+      card.append(cs);
+    }
+    function out(c) {
+      card.textContent = '';
+      card.append(h('p', 'xmw-p xmw-said', c[0]));
+      if (c[2]) card.append(h('p', 'xmw-story', c[2]));
+      card.append(h('p', 'xmw-punch', c[1]));
+      var last = i === MW.length - 1;
+      card.append(btn('xmw-next', last ? 'من البداية' : 'كمّل', function () { i = last ? 0 : i + 1; show(); }));
+    }
+    show();
+  };
+
+  /* ── Pocket Heist: the salon from the first mission. ── */
+  D['pocket-heist'] = function (r, t) {
+    var panel = t.querySelector('.xph-panel');
+    var img = h('img', 'xph-scene'); img.src = 'assets/phones/pocket-heist-1.webp'; img.alt = 'The salon in Dorothea Quill’s gallery'; img.draggable = false;
+    var plinth = btn('xph-spot xph-plinth', '', function () { look(); }), con = btn('xph-spot xph-con', '', function () { disarm(); });
+    plinth.setAttribute('aria-label', 'Look at the plinth'); con.setAttribute('aria-label', 'Look at the console');
+    var flash = h('i', 'xph-alarm');
+    r.append(img, plinth, con, flash);
+    var title = h('b', 'xph-title', 'The Indigo Bird'), text = h('p', 'xph-text'), acts = h('div', 'xph-acts');
+    panel.append(title, text, acts);
+    var seen, safe;
+    function say(lines, buttons) {
+      text.textContent = ''; lines.forEach(function (l) { text.append(h('span', null, l)); });
+      acts.textContent = ''; buttons.forEach(function (b) { acts.append(btn('xph-b', b[0], b[1])); });
+    }
+    function menu(lines) {
+      var b = [['Look at the plinth', look]];
+      if (seen) b.push([safe ? 'Weight plate: disarmed' : 'Disarm the weight plate', disarm]);
+      b.push(['Take the Indigo Bird', take]);
+      say(lines, b);
+    }
+    function look() { seen = true; plinth.classList.add('seen'); menu(['A red light blinks under the plinth: a weight plate.']); }
+    function disarm() {
+      if (!seen) { menu(['Find out how the Bird’s plinth is alarmed.']); return; }
+      safe = true; con.classList.add('seen'); menu(['Weight plate: disarmed']);
+    }
+    function take() {
+      if (!safe) {
+        flash.classList.remove('on'); void flash.offsetWidth; flash.classList.add('on');
+        say(['The weight plate trips. The alarm sounds and the front door locks itself.'], [['Try again', start]]);
+        return;
+      }
+      plinth.classList.add('gone');
+      say(['The plate stays silent.', 'The Bird is warm from the spotlight, and a tiny inked “14” shows on its unglazed foot, beside a worn embossed circle.', 'The Bird in hand.'], [['Play again', start]]);
+    }
+    function start() {
+      seen = false; safe = false; plinth.className = 'xph-spot xph-plinth'; con.className = 'xph-spot xph-con';
+      menu(['Dorothea Quill’s private gallery opens for one evening, and you are on the guest list. In the salon, on a plinth that knows its own weight, sits a small blue ceramic bird.']);
+    }
+    start();
+  };
+
+  /* ── كورتنا: three questions from صافرة. ── */
+  var KO = [
+    ['من كان هداف دوري روشن السعودي في موسم 2023–24؟', ['ألكسندر ميتروفيتش', 'كريم بنزيما', 'كريستيانو رونالدو', 'ساديو ماني'], 2, 'أنهى كريستيانو رونالدو موسم 2023–24 هدافاً لدوري روشن بـ35 هدفاً مع النصر، وهو رقم قياسي لموسم واحد في الدوري السعودي.'],
+    ['من سجّل هدف الفوز للمنتخب السعودي على الأرجنتين (2–1) في كأس العالم 2022؟', ['صالح الشهري', 'سالم الدوسري', 'فراس البريكان', 'سلطان الغنام'], 1, 'سجّل سالم الدوسري هدف الفوز في الدقيقة 53 بتسديدة رائعة من حافة المنطقة، بعد أن أدرك صالح الشهري التعادل في الدقيقة 48.'],
+    ['إلى أي نادٍ سعودي انتقل البرازيلي نيمار قادماً من باريس سان جيرمان في صيف 2023؟', ['النصر', 'الأهلي', 'الهلال', 'الاتحاد'], 2, 'أعلن الهلال التعاقد مع نيمار في أغسطس 2023 قادماً من باريس سان جيرمان بعقد لموسمين.'],
+  ];
+  D.kooratna = function (r) {
+    var i, score;
+    var head = h('div', 'xko-head'), name = h('b', 'xko-name', 'صافرة'), pos = h('span', 'xko-pos');
+    head.append(name, pos);
+    var body = h('div', 'xko-body');
+    r.append(head, body);
+    function show() {
+      var q = KO[i]; body.textContent = ''; pos.textContent = 'سؤال ' + ar(i + 1) + ' من ' + ar(KO.length);
+      body.append(h('p', 'xko-q', q[0]));
+      var opts = h('div', 'xko-opts');
+      q[1].forEach(function (o, j) {
+        opts.append(btn('xko-o', o, function () {
+          [].forEach.call(opts.children, function (b, k) { b.disabled = true; if (k === q[2]) b.classList.add('ok'); else if (k === j) b.classList.add('no'); });
+          if (j === q[2]) score++;
+          body.append(h('p', 'xko-why', q[3]));
+          var last = i === KO.length - 1;
+          body.append(btn('xko-next', last ? 'النتيجة' : 'التالي', function () { if (last) end(); else { i++; show(); } }));
+        }));
+      });
+      body.append(opts);
+    }
+    function end() {
+      body.textContent = ''; pos.textContent = '';
+      body.append(h('b', 'xko-score', ar(score) + ' من ' + ar(KO.length)), h('p', 'xko-q', score >= 2 ? 'فزت! هذي من أسئلة صافرة في كورتنا.' : 'المرة الجاية. هذي من أسئلة صافرة في كورتنا.'));
+      body.append(btn('xko-next', 'العب مرة ثانية', start));
+    }
+    function start() { i = 0; score = 0; show(); }
+    start();
+  };
+
+  /* ── Outbid: three automakers, $20 each, against a labelled bot. ── */
+  var OB = ['Ferrari', 'Porsche', 'Mercedes-Benz', 'BMW', 'Lamborghini', 'Toyota', 'Rolls-Royce', 'Tesla', 'Audi', 'McLaren', 'Bugatti', 'Aston Martin', 'Lexus', 'Bentley', 'Ford', 'Nissan', 'Chevrolet', 'Hyundai', 'Kia', 'BYD'];
+  D.outbid = function (r) {
+    var items, k, bud, price, leader, worth, won, busy;
+    var topic = h('p', 'xob-topic', 'AUTOMAKERS · OWN THE WHOLE COMPANY');
+    var bar = h('div', 'xob-bar'), me = h('b', 'xob-me'), op = h('b', 'xob-op');
+    bar.append(me, op);
+    var card = h('div', 'xob-card'), acts = h('div', 'xob-acts'), log = h('p', 'xob-log');
+    var note = h('p', 'xob-note', 'Demo bot. In the app, two friends bid on one phone.');
+    r.append(topic, bar, card, log, acts, note);
+    function paint() { me.textContent = 'YOU $' + bud[0]; op.textContent = 'BOT $' + bud[1]; me.classList.toggle('lead', leader === 0); op.classList.toggle('lead', leader === 1); }
+    function hidden() {
+      card.textContent = ''; card.className = 'xob-card';
+      card.append(h('span', 'xob-n', 'ITEM ' + (k + 1) + ' OF 3'), h('b', 'xob-q', '?'));
+      log.textContent = ''; acts.textContent = '';
+      acts.append(btn('xob-b main', 'Reveal', reveal));
+    }
+    function reveal() {
+      price = 0; leader = -1; worth = 2 + ((Math.random() * 8) | 0);
+      card.textContent = ''; card.className = 'xob-card open';
+      card.append(h('span', 'xob-n', 'ITEM ' + (k + 1) + ' OF 3'), h('b', 'xob-item', items[k]), h('span', 'xob-price', 'BID $0'));
+      log.textContent = 'You open. Bid or back out.'; actions(); paint();
+    }
+    function actions() {
+      acts.textContent = '';
+      [1, 3].forEach(function (s) { var b = btn('xob-b', '+$' + s, function () { bid(0, s); }); b.disabled = busy || price + s > bud[0]; acts.append(b); });
+      acts.append(btn('xob-b out', 'Back out', function () { if (!busy) pass(0); }));
+    }
+    function bid(p, s) {
+      price += s; leader = p; card.querySelector('.xob-price').textContent = 'BID $' + price;
+      log.textContent = (p ? 'Bot' : 'You') + ' bid $' + price + '.'; paint();
+      if (p === 0) { busy = true; actions(); setTimeout(botTurn, 750); }
+      else { busy = false; actions(); }
+    }
+    function botTurn() {
+      if (price < worth && price + 1 <= bud[1]) bid(1, Math.random() < .3 && price + 2 <= bud[1] ? 2 : 1);
+      else pass(1);
+    }
+    function pass(p) {
+      busy = false;
+      var winner = leader >= 0 ? leader : (p === 0 ? 1 : 0), cost = Math.max(price, 1);
+      if (cost > bud[winner]) cost = bud[winner];
+      bud[winner] -= cost; won[winner].push(items[k]);
+      card.className = 'xob-card open sold ' + (winner ? 'p2' : 'p1');
+      card.querySelector('.xob-price').textContent = 'SOLD $' + cost;
+      log.textContent = (p ? 'Bot backs out. ' : leader < 0 ? 'You back out. ' : 'You back out. ') + 'Sold to ' + (winner ? 'Bot' : 'you') + ' for $' + cost + '.';
+      leader = -1; paint(); acts.textContent = '';
+      acts.append(btn('xob-b main', k < 2 ? 'Next item' : 'Results', function () { k++; if (k < 3) hidden(); else results(); }));
+    }
+    function results() {
+      card.textContent = ''; card.className = 'xob-card open';
+      card.append(h('span', 'xob-n', 'YOUR GARAGE'), h('b', 'xob-list', won[0].join(', ') || 'Nothing'), h('span', 'xob-n', 'BOT’S GARAGE'), h('b', 'xob-list p2', won[1].join(', ') || 'Nothing'));
+      log.textContent = 'You kept $' + bud[0] + '.'; acts.textContent = ''; acts.append(btn('xob-b main', 'New round', start));
+    }
+    function start() { items = shuffle(OB.slice()).slice(0, 3); k = 0; bud = [20, 20]; won = [[], []]; busy = false; leader = -1; paint(); hidden(); }
+    start();
+  };
+
+  /* ── Lummiku: clear a rack with runs and groups. ── */
+  var LM_GLYPH = ['●', '■', '◆', '▬'];
+  D.lummiku = function (r) {
+    var rack, sel;
+    var head = h('div', 'xlm-head'); head.append(h('b', null, 'Clear your rack'), h('span', null, 'Runs: 3+ in a row, one colour. Groups: one number, different colours.'));
+    var table = h('div', 'xlm-table'), msg = h('p', 'xlm-msg'), rackEl = h('div', 'xlm-rack'), acts = h('div', 'xlm-acts');
+    var playB = btn('xlm-b main', 'Play set', play), clr = btn('xlm-b', 'Clear', function () { sel = []; paint(); });
+    acts.append(clr, playB);
+    r.append(head, table, msg, rackEl, acts);
+    function tileEl(t, cls) { var e = h('span', 'xlm-t f' + t.f + (cls ? ' ' + cls : '')); e.append(h('b', null, String(t.n)), h('i', null, LM_GLYPH[t.f])); return e; }
+    function deal() {
+      var f = shuffle([0, 1, 2, 3]), s1 = 1 + ((Math.random() * 9) | 0), s2 = 1 + ((Math.random() * 10) | 0), g = 1 + ((Math.random() * 13) | 0);
+      var t = [0, 1, 2].map(function (k) { return { n: s1 + k, f: f[0] }; })
+        .concat([0, 1, 2].map(function (k) { return { n: s2 + k, f: f[1] }; }))
+        .concat(shuffle([0, 1, 2, 3]).slice(0, 3).map(function (ff) { return { n: g, f: ff }; }));
+      rack = shuffle(t); sel = []; table.textContent = ''; msg.textContent = 'Tap tiles to pick a set.'; msg.className = 'xlm-msg'; paint();
+    }
+    function paint() {
+      rackEl.textContent = '';
+      rack.forEach(function (t, i) {
+        var b = tileEl(t, sel.indexOf(i) >= 0 ? 'on' : ''); b.setAttribute('role', 'button'); b.tabIndex = 0;
+        tap(b, function () { var k = sel.indexOf(i); if (k >= 0) sel.splice(k, 1); else sel.push(i); paint(); });
+        b.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); b.click(); } });
+        rackEl.append(b);
+      });
+      playB.disabled = sel.length < 3;
+    }
+    function check(ts) {
+      var nums = ts.map(function (t) { return t.n; }), fams = ts.map(function (t) { return t.f; });
+      var sameN = nums.every(function (n) { return n === nums[0]; });
+      var diffF = fams.filter(function (f, i) { return fams.indexOf(f) === i; }).length === fams.length;
+      if (sameN) return diffF && ts.length <= 4 ? 'group' : 'A group needs a different colour for each tile.';
+      if (!fams.every(function (f) { return f === fams[0]; })) return 'Mixed colours: that’s not a run.';
+      var s = nums.slice().sort(function (a, b) { return a - b; });
+      for (var i = 1; i < s.length; i++) if (s[i] !== s[i - 1] + 1) return 'A run needs numbers in a row.';
+      return 'run';
+    }
+    function play() {
+      var ts = sel.map(function (i) { return rack[i]; }), k = check(ts);
+      if (k !== 'run' && k !== 'group') { msg.textContent = k; msg.className = 'xlm-msg bad'; return; }
+      ts.sort(function (a, b) { return a.n - b.n || a.f - b.f; });
+      var set = h('div', 'xlm-set'); ts.forEach(function (t) { set.append(tileEl(t)); }); table.append(set);
+      rack = rack.filter(function (_, i) { return sel.indexOf(i) < 0; }); sel = [];
+      msg.className = 'xlm-msg'; msg.textContent = 'Nice ' + k + '.';
+      if (!rack.length) { msg.textContent = 'Rack cleared!'; msg.className = 'xlm-msg win'; msg.append(' ', btn('xlm-b', 'Deal again', deal)); }
+      paint();
+    }
+    deal();
+  };
+
+  /* ── Footies: Career Path with two real careers from the app's player data. ── */
+  var FT = [
+    ['Erling Haaland', [['Bryne', '2016–17'], ['Molde', '2017–19'], ['Red Bull Salzburg', '2019–20'], ['Borussia Dortmund', '2020–22'], ['Manchester City', '2022–']]],
+    ['Cristiano Ronaldo', [['Sporting CP', '2002–03'], ['Manchester United', '2003–09'], ['Real Madrid', '2009–18'], ['Juventus', '2018–21'], ['Manchester United', '2021–22'], ['Al-Nassr', '2023–']]],
+  ];
+  var FT_POOL = ['Erling Haaland', 'Cristiano Ronaldo', 'Kylian Mbappé', 'Lionel Messi', 'Neymar', 'Karim Benzema', 'Robert Lewandowski', 'Mohamed Salah', 'Harry Kane', 'Kevin De Bruyne', 'Luka Modrić', 'Vinícius Júnior', 'Jude Bellingham', 'Zlatan Ibrahimović', 'Sadio Mané', 'Riyad Mahrez', 'Son Heung-min', 'Antoine Griezmann', 'Virgil van Dijk', 'Bukayo Saka'];
+  D.footies = function (r) {
+    var p = 0, shown, guesses, done;
+    var head = h('div', 'xft-head'); head.append(h('b', 'xft-t', 'CAREER PATH'), h('span', 'xft-g'));
+    var list = h('ol', 'xft-list'), box = h('div', 'xft-box'), inp = h('input', 'xft-in'), sug = h('div', 'xft-sug'), msg = h('p', 'xft-msg');
+    inp.placeholder = 'Guess the player'; inp.autocomplete = 'off'; inp.spellcheck = false; inp.setAttribute('aria-label', 'Guess the player');
+    box.append(inp, sug);
+    r.append(head, list, msg, box);
+    function norm(s) { return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+    function paint() {
+      var steps = FT[p][1]; list.textContent = '';
+      steps.forEach(function (s, i) {
+        var li = h('li', i < shown ? 'on' : '');
+        li.append(h('b', null, i < shown ? s[0] : '?'), h('span', null, i < shown ? s[1] : ''));
+        list.append(li);
+      });
+      head.querySelector('.xft-g').textContent = (6 - guesses.length) + ' GUESSES LEFT';
+    }
+    function suggest() {
+      sug.textContent = ''; var q = norm(inp.value.trim()); if (!q || done) return;
+      FT_POOL.filter(function (n) { return norm(n).indexOf(q) >= 0 && guesses.indexOf(n) < 0; }).slice(0, 4).forEach(function (n) {
+        sug.append(btn('xft-s', n, function () { guess(n); }));
+      });
+    }
+    function guess(n) {
+      inp.value = ''; sug.textContent = ''; guesses.push(n);
+      var ans = FT[p][0];
+      if (n === ans) { done = true; shown = FT[p][1].length; msg.className = 'xft-msg win'; msg.textContent = n.toUpperCase() + ' ✓'; }
+      else if (guesses.length >= 6) { done = true; shown = FT[p][1].length; msg.className = 'xft-msg lose'; msg.textContent = 'It was ' + ans + '.'; }
+      else { shown = Math.min(shown + 1, FT[p][1].length); msg.className = 'xft-msg'; msg.textContent = '✗ ' + n + ' · next club revealed'; }
+      paint();
+      if (done) { box.hidden = true; msg.append(' ', btn('xft-next', 'Next player', function () { p = (p + 1) % FT.length; start(); })); }
+    }
+    inp.addEventListener('input', suggest);
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { var f = sug.querySelector('button'); if (f) f.click(); } });
+    function start() { shown = 1; guesses = []; done = false; box.hidden = false; msg.className = 'xft-msg'; msg.textContent = 'Each wrong guess shows the next club.'; paint(); }
+    start();
+  };
+
+  /* ── جذر: find the root of the word. ── */
+  var JD = [
+    ['مكتبة', ['ك', 'ت', 'ب'], 'الكتابة والكتب', ['كَتَبَ', 'كِتاب', 'كاتِب', 'مَكتَب', 'مَكتوب'], ['وخَيرُ جَليسٍ في الزَّمانِ كِتابُ', 'المتنبّي']],
+    ['مدرسة', ['د', 'ر', 'س'], 'الدراسة والتعلّم', ['دَرَسَ', 'دَرْس', 'مُدَرِّس', 'مَدرَسة', 'دِراسة']],
+    ['ملعب', ['ل', 'ع', 'ب'], 'اللعب والتسلية', ['لَعِبَ', 'لُعبة', 'لاعِب', 'مَلعَب', 'لَعِب']],
+  ];
+  D.jadhr = function (r) {
+    var p = 0, pick, done;
+    var top = h('div', 'xjd-top'); top.append(h('b', 'xjd-mark', 'جذر.'), h('span', 'xjd-lvl', 'سهل'));
+    var ask = h('p', 'xjd-ask', 'ما جذر هذه الكلمة؟'), seed = h('b', 'xjd-seed');
+    var slots = h('div', 'xjd-slots'), keys = h('div', 'xjd-keys'), tools = h('div', 'xjd-tools'), out = h('div', 'xjd-out');
+    var hint = h('p', 'xjd-hint');
+    tools.append(btn('xjd-b', 'تلميح', function () { hint.textContent = JD[p][2]; }), btn('xjd-b', 'مسح', function () { if (!done) { pick = []; paint(); } }));
+    r.append(top, ask, seed, slots, hint, keys, tools, out);
+    function paint() {
+      var q = JD[p]; seed.textContent = q[0]; slots.textContent = ''; keys.textContent = '';
+      for (var i = 0; i < 3; i++) slots.append(h('span', 'xjd-s' + (pick[i] != null ? ' on' : '') + (done ? ' ok' : ''), pick[i] != null ? q[0][pick[i]] : ''));
+      q[0].split('').forEach(function (ch, i) {
+        var b = btn('xjd-k' + (pick.indexOf(i) >= 0 ? ' used' : ''), ch, function () { add(i); });
+        b.disabled = done || pick.indexOf(i) >= 0; keys.append(b);
+      });
+    }
+    function add(i) {
+      if (pick.length >= 3) return; pick.push(i); paint();
+      if (pick.length === 3) {
+        var q = JD[p], got = pick.map(function (k) { return q[0][k]; });
+        if (got.join('') === q[1].join('')) win();
+        else { slots.classList.remove('bad'); void slots.offsetWidth; slots.classList.add('bad'); hint.textContent = 'ليس هذا الجذر، حاول مرة أخرى.'; setTimeout(function () { pick = []; paint(); }, 650); }
+      }
+    }
+    function win() {
+      done = true; paint(); hint.textContent = ''; keys.hidden = true; tools.hidden = true;
+      var q = JD[p]; out.textContent = '';
+      out.append(h('b', 'xjd-fam-t', 'عائلة الكلمة'));
+      var fam = h('div', 'xjd-fam'); q[3].forEach(function (w) { fam.append(h('span', null, w)); }); out.append(fam);
+      if (q[4]) { var s = h('p', 'xjd-shahid'); s.append(h('span', null, q[4][0]), h('i', null, q[4][1])); out.append(s); }
+      out.append(btn('xjd-next', 'الكلمة التالية', function () { p = (p + 1) % JD.length; start(); }));
+    }
+    function start() { pick = []; done = false; keys.hidden = false; tools.hidden = false; out.textContent = ''; hint.textContent = ''; paint(); }
+    start();
+  };
+
+  // Bots and clocks only run while their phone is on screen.
+  if ('IntersectionObserver' in window) {
+    var seen = new IntersectionObserver(function (es) { es.forEach(function (e) { e.target._seenNow = e.isIntersecting; }); }, { threshold: 0.4 });
+    [].forEach.call(document.querySelectorAll('[data-dev]'), function (t) { seen.observe(t); });
+  }
+  [].forEach.call(document.querySelectorAll('[data-demo]'), function (r) {
+    var f = D[r.getAttribute('data-demo')]; if (!f) return;
+    try { f(r, tileOf(r)); } catch (e) { r.closest('.slide').remove(); }
+  });
+})();

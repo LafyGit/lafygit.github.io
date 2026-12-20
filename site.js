@@ -60,13 +60,6 @@
     });
   });
 
-  // Background chooser, shown only on the preview.
-  [].slice.call(document.querySelectorAll('.picker button')).forEach(function (b, i, all) {
-    b.addEventListener('click', function () {
-      root.setAttribute('data-bg', b.getAttribute('data-bg'));
-      all.forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
-    });
-  });
 
   // Motion. With reduced motion every tile keeps its finished frame and nothing below runs.
   if (root.classList.contains('still') || !('IntersectionObserver' in window)) return;

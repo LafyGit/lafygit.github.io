@@ -6,7 +6,7 @@
   --ink: #000;
   --muted: #5c6066;
   --rule: #d9dbde;
-  --bg: #fff;
+  --bg: #eef0f3;
   --pad: clamp(20px, 5vw, 64px);
   --out: cubic-bezier(.2, .8, .2, 1);
 }
@@ -24,7 +24,9 @@ html.still *, html.still *::before, html.still *::after { animation: none !impor
 }
 
 body {
-  margin: 0; background: var(--bg); color: var(--ink);
+  margin: 0; color: var(--ink);
+  background: radial-gradient(rgba(16, 24, 40, .1) 1px, transparent 1.5px) 0 0 / 22px 22px, var(--bg);
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
   font-family: "Alexandria", "IBM Plex Sans Arabic", system-ui, sans-serif;
   font-weight: 300; font-size: 17px; line-height: 1.55;
   -webkit-font-smoothing: antialiased; overflow-x: clip;
@@ -32,7 +34,6 @@ body {
 html[lang="ar"] body { line-height: 1.85; }
 
 a { color: inherit; }
-::selection { background: var(--dot); color: #fff; }
 
 /* The signature: most of the apps' wordmarks end in a full stop (pocket heist., جَذر., FT., Footies.),
    so mine does too. It takes each app's colour in turn, or the colour of the icon you point at. */
@@ -588,7 +589,7 @@ html.still .cur, html.still .burst, html.still .progress { display: none; }
 .dock { justify-self: end; }
 .screen {
   display: grid; grid-template-columns: repeat(5, clamp(58px, 6vw, 86px)); gap: 18px clamp(12px, 1.4vw, 20px);
-  padding: clamp(20px, 2.4vw, 32px); border-radius: 34px; background: #f1f2f4;
+  padding: clamp(20px, 2.4vw, 32px); border-radius: 34px; background: #fff;
 }
 .screen .app { display: flex; flex-direction: column; align-items: center; gap: 7px; min-width: 0; text-decoration: none; color: inherit; }
 .screen img { display: block; width: 100%; height: auto; border-radius: 22.4%; box-shadow: 0 0 0 1px rgba(0, 0, 0, .08); }
@@ -620,3 +621,26 @@ html.js .dock.live .app { animation: dockIn .55s cubic-bezier(.2, 1.3, .4, 1) ca
 html.js:not(.still) .dock:not(.live) .app { opacity: 0; }
 .intro { overflow-x: clip; overflow-clip-margin: 0; }
 html { overflow-x: clip; }
+
+/* App tiles: the app itself. Three real screens fanned on the app's own colour; Pocket Heist, which plays sideways, as a slideshow. */
+.shots { background: radial-gradient(110% 80% at 50% 112%, var(--glow), transparent 62%), var(--bg); }
+.shots .s {
+  position: absolute; bottom: -12cqw; width: 30cqw; height: auto; border-radius: 2.6cqw;
+  box-shadow: 0 2cqw 5cqw -1.5cqw rgba(0, 0, 0, .5), 0 0 0 1px rgba(0, 0, 0, .06);
+  transition: transform .6s var(--out); animation: bob 6s ease-in-out infinite;
+}
+.shots .s1 { left: 5cqw; transform: rotate(-8deg) translateY(5cqw); animation-delay: -1s; }
+.shots .s3 { right: 5cqw; transform: rotate(8deg) translateY(5cqw); animation-delay: -4s; }
+.shots .s2 { left: 50%; z-index: 2; width: 33cqw; margin-left: -16.5cqw; transform: translateY(-3cqw); animation-delay: -2.5s; }
+.apps a:hover .shots .s1 { transform: rotate(-13deg) translate(-5cqw, 3cqw); }
+.apps a:hover .shots .s3 { transform: rotate(13deg) translate(5cqw, 3cqw); }
+.apps a:hover .shots .s2 { transform: translateY(-7cqw) scale(1.04); }
+@keyframes bob { 50% { translate: 0 -1.4cqw; } }
+.shots.run .s { animation: shotIn .8s cubic-bezier(.2, 1.25, .4, 1) both, bob 6s ease-in-out .8s infinite; }
+.shots.run .s3 { animation-delay: .12s, .9s; }
+.shots.run .s2 { animation-delay: .24s, 1s; }
+@keyframes shotIn { from { opacity: 0; translate: 0 40cqw; } to { opacity: 1; translate: 0 0; } }
+.slides { background: #142a30; }
+.slides img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 14% 50%; opacity: 0; animation: slide 12s linear calc(var(--i) * 4s - .6s) infinite both; }
+.slides img:first-child { opacity: 1; }
+@keyframes slide { 0% { opacity: 0; transform: scale(1.03); } 5%, 33% { opacity: 1; } 38%, 100% { opacity: 0; transform: scale(1.13); } }

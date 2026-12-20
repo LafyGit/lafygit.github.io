@@ -259,7 +259,7 @@
       var el = e.target;
       if (e.isIntersecting) {
         el.classList.add('live');
-        if (!el._seen) { el._seen = true; if (el._loop) replay(el); }
+        if (!el._seen) { el._seen = true; if (el._loop || el.hasAttribute('data-intro')) replay(el); }
         if (!document.hidden) start(el);
       } else {
         el.classList.remove('live');

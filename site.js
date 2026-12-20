@@ -180,6 +180,11 @@
     }
   }
 
+  var dock = document.querySelector('.dock');
+  if (dock) new IntersectionObserver(function (e, o) { if (e[0].isIntersecting) { dock.classList.add('live'); o.disconnect(); } }, { threshold: .3 }).observe(dock);
+  var slot = document.querySelector('.slot');
+  if (slot) slot.addEventListener('click', function () { var r = slot.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.width / 2, 40); });
+
   // Tiles lean a few degrees toward the pointer.
   if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
     [].slice.call(document.querySelectorAll('.apps a')).forEach(function (a) {

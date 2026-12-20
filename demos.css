@@ -229,3 +229,21 @@
 .xjd-next { margin-top: .3em; padding: .4em 1.4em !important; border-radius: 99px; background: #232019 !important; color: #f4f2ec !important; font-weight: 700; }
 
 html.still .demo *, html.still .demo { animation: none !important; transition: none !important; }
+
+/* Full-box games: no phone frame, the game is the box. */
+.tile.dev.full { padding: 0; gap: 0; justify-content: flex-start; flex: 1 0 auto; min-height: min(150vw, 560px); }
+.tile.dev.full.land { min-height: 0; }
+.dev.full .phone { flex: 1 1 0; width: 100%; aspect-ratio: auto; min-height: 0; border: 0; border-radius: 0; box-shadow: none; background: transparent; }
+.dev.full.land .phone { flex: none; aspect-ratio: 900 / 404; }
+.dev.full.run .phone { animation: none; }
+.dev.full .track > img { width: 100%; height: 100%; object-fit: contain; padding: 6% 0; box-sizing: border-box; }
+.dev.full .side { padding: 0 6% 6%; box-sizing: border-box; }
+.dev.full.land .side { padding-top: 4%; }
+.dev.full .xph-panel { padding: 5% 6% 0; box-sizing: border-box; }
+.dev.full .demo { font-size: 3.6cqw; }
+.dev.full .d-sudoku-squads { font-size: 3.4cqw; padding: 1.4em 1.4em .6em; background: transparent; }
+.dev.full .d-sudoku-squads .xss-grid { width: min(100%, 24em); align-self: center; }
+.dev.full .d-sudoku-squads .xss-pad { width: min(100%, 24em); align-self: center; }
+.dev.full .d-outbid { font-size: 3.5cqw; padding: 1.5em 1.5em .6em; background: transparent; }
+.dev.full .d-lummiku { font-size: 3.8cqw; padding: 1.5em 1.4em .6em; }
+.dev.full .d-lummiku .xlm-t { width: 2.3em; height: 3em; }

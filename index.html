@@ -36,6 +36,7 @@
 (function () {
   var lang = 'en';
   try { if (localStorage.getItem('lang') === 'ar') lang = 'ar'; } catch (e) {}
+  var q = /[?&]lang=(ar|en)/.exec(location.search); if (q) lang = q[1];
   var q = new URLSearchParams(location.search).get('lang');
   if (q === 'ar' || q === 'en') lang = q;
   var r = document.documentElement;
@@ -54,6 +55,7 @@
 
 <header class="top">
   <span class="mark"><span data-l="ar">لافي</span><span data-l="en">Lafy</span><span class="dot" aria-hidden="true"></span></span>
+  <a class="talk" href="https://wa.me/966508038999"><span data-l="ar">واتساب</span><span data-l="en">WhatsApp</span></a>
   <button class="lang" id="lang" type="button"><span data-l="ar" lang="en">English</span><span data-l="en" lang="ar">العربية</span></button>
 </header>
 

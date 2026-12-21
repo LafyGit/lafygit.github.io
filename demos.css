@@ -355,3 +355,15 @@ html.still .demo *, html.still .demo { animation: none !important; transition: n
 .dev.full .xjd-top { top: 1.2em; inset-inline: 1.3em; }
 
 html.still .demo::before, html.still .demo::after, html.still .demo *::after { animation: none !important; }
+
+/* Fill the boxes: no dead space inside the games */
+.dev.full .d-sudoku-squads .xss-grid, .dev.full .d-sudoku-squads .xss-pad { width: 100%; }
+.dev.full .d-sudoku-squads .xss-k { aspect-ratio: .72; }
+.dev.full .xob-q { font-size: 9em; line-height: 1; }
+.dev.full .xob-item { font-size: 2.5em; overflow-wrap: anywhere; }
+.dev.full .xob-price { font-size: 1.6em; }
+.dev.full .xft-list li { padding: .5em .7em; }
+.dev.full.land .side { margin-top: auto; }
+.dev.full .xph-panel { font-size: 4.4cqw; gap: 3.4cqw; }
+.dev.full .xph-title { font-size: 7cqw; }
+.d-kooratna, .d-mishwar { font-size: 5.3cqw; }

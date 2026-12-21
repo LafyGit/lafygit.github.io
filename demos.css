@@ -236,7 +236,6 @@ html.still .demo *, html.still .demo { animation: none !important; transition: n
 .dev.full .phone { flex: 1 1 0; width: 100%; aspect-ratio: auto; min-height: 0; border: 0; border-radius: 0; box-shadow: none; background: transparent; }
 .dev.full.land .phone { flex: none; aspect-ratio: 900 / 404; }
 .dev.full.run .phone { animation: none; }
-.dev.full .track > img { width: 100%; height: 100%; object-fit: contain; padding: 6% 0; box-sizing: border-box; }
 .dev.full .side { padding: 0 6% 6%; box-sizing: border-box; }
 .dev.full.land .side { padding-top: 4%; }
 .dev.full .xph-panel { padding: 5% 6% 0; box-sizing: border-box; }

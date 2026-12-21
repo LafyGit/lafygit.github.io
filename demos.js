@@ -6,6 +6,7 @@
   function h(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
   function tap(el, f) { el.addEventListener('click', function (e) { e.stopPropagation(); f(e); }); return el; }
   function btn(cls, txt, f) { var b = h('button', cls, txt); b.type = 'button'; return tap(b, f); }
+  function bump(el, cls) { if (!el) return; cls = cls || 'bump'; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
   function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   var AD = '٠١٢٣٤٥٦٧٨٩';
   function ar(n) { return String(n).replace(/\d/g, function (d) { return AD[d]; }); }
@@ -26,6 +27,7 @@
       var p = h('p', 'xkr-note xkr-n' + i); p.append(h('span', null, n[0]), h('span', null, n[1])); p.style.top = n[2] + 'em'; layer.append(p);
     });
     var krill = h('i', 'xkr-krill'), cable = h('i', 'xkr-cable');
+    for (var b = 0; b < 9; b++) { var bu = h('i', 'xkr-bub'); bu.style.left = (8 + Math.random() * 84) + '%'; bu.style.animationDelay = (-Math.random() * 6).toFixed(2) + 's'; bu.style.animationDuration = (4 + Math.random() * 4).toFixed(2) + 's'; bu.style.setProperty('--s', (.25 + Math.random() * .45).toFixed(2) + 'em'); sea.append(bu); }
     sea.append(layer, cable, krill);
     var form = h('form', 'xkr-bar'), lab = h('label', 'xkr-lab'), inp = h('input', 'xkr-in'), go = h('button', 'xkr-go', 'DROP');
     inp.maxLength = 18; inp.autocomplete = 'off'; inp.spellcheck = false; inp.placeholder = 'type any word'; inp.setAttribute('aria-label', 'Your answer');
@@ -49,6 +51,7 @@
     }
     function next(gotAnswer, word) {
       var slot = tape.children[round];
+      bump(dEl);
       if (gotAnswer) { depth += 30; slot.textContent = word.slice(0, 6).toUpperCase(); slot.className = 'got'; }
       else { slot.textContent = '—'; slot.className = 'miss'; }
       round++; left = 25; inp.value = '';
@@ -98,10 +101,11 @@
       hp.textContent = '♥♥♥'.slice(0, hearts) + '♡♡♡'.slice(0, 3 - hearts);
     }
     function reset() {
+      bump(grid, 'wave');
       sol = solution(); mine = 0; bot = 0; hearts = 3; started = false; over = false; sel = -1; grid.textContent = '';
       var open = shuffle(Array.apply(null, Array(81)).map(function (_, i) { return i; })).slice(0, 16);
       cells = sol.map(function (v, i) {
-        var c = btn('xss-c', '', function () { pick(i); });
+        var c = btn('xss-c', '', function () { pick(i); }); c.style.setProperty('--d', ((i % 9 + ((i / 9) | 0)) * 22) + 'ms');
         if (open.indexOf(i) < 0) { c.textContent = v; c.classList.add('given'); c.disabled = true; }
         else c.setAttribute('aria-label', 'Empty cell');
         grid.append(c); return c;
@@ -115,7 +119,7 @@
     }
     function claim(i, who) {
       var c = cells[i]; c.textContent = sol[i]; c.disabled = true; c.classList.remove('sel'); c.classList.add(who);
-      if (who === 'me') mine++; else bot++;
+      if (who === 'me') { mine++; bump(you); } else { bot++; bump(them); }
       if (sel === i) sel = -1;
       paint(); if (!empties().length) done();
     }
@@ -136,7 +140,9 @@
     every(2600, r, function () {
       if (!started || over) return;
       var e = empties().filter(function (i) { return i !== sel; });
-      if (e.length) claim(e[(Math.random() * e.length) | 0], 'bt');
+      if (!e.length) return;
+      var j = e[(Math.random() * e.length) | 0]; cells[j].classList.add('aim');
+      setTimeout(function () { cells[j].classList.remove('aim'); if (!cells[j].textContent && !over) claim(j, 'bt'); }, 700);
     });
     reset();
   };
@@ -159,14 +165,14 @@
     var i = 0, sign = h('b', 'xmw-sign', 'الدوام'), card = h('div', 'xmw-card'), step = h('span', 'xmw-step');
     r.append(sign, step, card);
     function show() {
-      var m = MW[i]; card.textContent = ''; step.textContent = ar(i + 1) + ' من ' + ar(MW.length);
+      var m = MW[i]; card.textContent = ''; bump(card, 'enter'); step.textContent = ar(i + 1) + ' من ' + ar(MW.length);
       card.append(h('p', 'xmw-p', m.p));
       var cs = h('div', 'xmw-cs');
       m.c.forEach(function (c) { cs.append(btn('xmw-c', c[0], function () { out(c); })); });
       card.append(cs);
     }
     function out(c) {
-      card.textContent = '';
+      card.textContent = ''; bump(card, 'flip');
       card.append(h('p', 'xmw-p xmw-said', c[0]));
       if (c[2]) card.append(h('p', 'xmw-story', c[2]));
       card.append(h('p', 'xmw-punch', c[1]));
@@ -273,7 +279,7 @@
     }
     function reveal() {
       price = 0; leader = -1; worth = 2 + ((Math.random() * 8) | 0);
-      card.textContent = ''; card.className = 'xob-card open';
+      card.textContent = ''; card.className = 'xob-card open flip';
       card.append(h('span', 'xob-n', 'ITEM ' + (k + 1) + ' OF 3'), h('b', 'xob-item', items[k]), h('span', 'xob-price', 'BID $0'));
       log.textContent = 'You open. Bid or back out.'; actions(); paint();
     }
@@ -283,7 +289,7 @@
       acts.append(btn('xob-b out', 'Back out', function () { if (!busy) pass(0); }));
     }
     function bid(p, s) {
-      price += s; leader = p; card.querySelector('.xob-price').textContent = 'BID $' + price;
+      price += s; leader = p; card.querySelector('.xob-price').textContent = 'BID $' + price; bump(card.querySelector('.xob-price'));
       log.textContent = (p ? 'Bot' : 'You') + ' bid $' + price + '.'; paint();
       if (p === 0) { busy = true; actions(); setTimeout(botTurn, 750); }
       else { busy = false; actions(); }
@@ -298,6 +304,7 @@
       if (cost > bud[winner]) cost = bud[winner];
       bud[winner] -= cost; won[winner].push(items[k]);
       card.className = 'xob-card open sold ' + (winner ? 'p2' : 'p1');
+      card.append(h('b', 'xob-stamp', 'SOLD'));
       card.querySelector('.xob-price').textContent = 'SOLD $' + cost;
       log.textContent = (p ? 'Bot backs out. ' : leader < 0 ? 'You back out. ' : 'You back out. ') + 'Sold to ' + (winner ? 'Bot' : 'you') + ' for $' + cost + '.';
       leader = -1; paint(); acts.textContent = '';
@@ -327,17 +334,18 @@
       var t = [0, 1, 2].map(function (k) { return { n: s1 + k, f: f[0] }; })
         .concat([0, 1, 2].map(function (k) { return { n: s2 + k, f: f[1] }; }))
         .concat(shuffle([0, 1, 2, 3]).slice(0, 3).map(function (ff) { return { n: g, f: ff }; }));
-      rack = shuffle(t); sel = []; table.textContent = ''; msg.textContent = 'Tap tiles to pick a set.'; msg.className = 'xlm-msg'; paint();
+      rack = shuffle(t); sel = []; table.textContent = ''; bump(rackEl, 'deal'); msg.textContent = 'Tap tiles to pick a set.'; msg.className = 'xlm-msg'; paint();
     }
     function paint() {
       rackEl.textContent = '';
       rack.forEach(function (t, i) {
-        var b = tileEl(t, sel.indexOf(i) >= 0 ? 'on' : ''); b.setAttribute('role', 'button'); b.tabIndex = 0;
+        var b = tileEl(t, sel.indexOf(i) >= 0 ? 'on' : ''); b.setAttribute('role', 'button'); b.tabIndex = 0; b.style.setProperty('--d', (i * 70) + 'ms');
         tap(b, function () { var k = sel.indexOf(i); if (k >= 0) sel.splice(k, 1); else sel.push(i); paint(); });
         b.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); b.click(); } });
         rackEl.append(b);
       });
       playB.disabled = sel.length < 3;
+      setTimeout(function () { rackEl.classList.remove('deal'); }, 900);
     }
     function check(ts) {
       var nums = ts.map(function (t) { return t.n; }), fams = ts.map(function (t) { return t.f; });
@@ -356,7 +364,7 @@
       var set = h('div', 'xlm-set'); ts.forEach(function (t) { set.append(tileEl(t)); }); table.append(set);
       rack = rack.filter(function (_, i) { return sel.indexOf(i) < 0; }); sel = [];
       msg.className = 'xlm-msg'; msg.textContent = 'Nice ' + k + '.';
-      if (!rack.length) { msg.textContent = 'Rack cleared!'; msg.className = 'xlm-msg win'; msg.append(' ', btn('xlm-b', 'Deal again', deal)); }
+      if (!rack.length) { bump(table, 'party'); msg.textContent = 'Rack cleared!'; msg.className = 'xlm-msg win'; msg.append(' ', btn('xlm-b', 'Deal again', deal)); }
       paint();
     }
     deal();
@@ -379,7 +387,7 @@
     function paint() {
       var steps = FT[p][1]; list.textContent = '';
       steps.forEach(function (s, i) {
-        var li = h('li', i < shown ? 'on' : '');
+        var li = h('li', i < shown ? 'on' + (i === shown - 1 ? ' new' : '') : '');
         li.append(h('b', null, i < shown ? s[0] : '?'), h('span', null, i < shown ? s[1] : ''));
         list.append(li);
       });
@@ -396,7 +404,7 @@
       var ans = FT[p][0];
       if (n === ans) { done = true; shown = FT[p][1].length; msg.className = 'xft-msg win'; msg.textContent = n.toUpperCase() + ' ✓'; }
       else if (guesses.length >= 6) { done = true; shown = FT[p][1].length; msg.className = 'xft-msg lose'; msg.textContent = 'It was ' + ans + '.'; }
-      else { shown = Math.min(shown + 1, FT[p][1].length); msg.className = 'xft-msg'; msg.textContent = '✗ ' + n + ' · next club revealed'; }
+      else { bump(box, 'bad'); shown = Math.min(shown + 1, FT[p][1].length); msg.className = 'xft-msg'; msg.textContent = '✗ ' + n + ' · next club revealed'; }
       paint();
       if (done) { box.hidden = true; msg.append(' ', btn('xft-next', 'Next player', function () { p = (p + 1) % FT.length; start(); })); }
     }
@@ -419,12 +427,16 @@
     var slots = h('div', 'xjd-slots'), keys = h('div', 'xjd-keys'), tools = h('div', 'xjd-tools'), out = h('div', 'xjd-out');
     var hint = h('p', 'xjd-hint');
     tools.append(btn('xjd-b', 'تلميح', function () { hint.textContent = JD[p][2]; }), btn('xjd-b', 'مسح', function () { if (!done) { pick = []; paint(); } }));
-    r.append(top, ask, seed, slots, hint, keys, tools, out);
+    var bg = h('div', 'xjd-bg'); r.append(bg, top, ask, seed, slots, hint, keys, tools, out);
     function paint() {
-      var q = JD[p]; seed.textContent = q[0]; slots.textContent = ''; keys.textContent = '';
+      var q = JD[p]; slots.textContent = ''; keys.textContent = '';
+      if (seed.textContent !== q[0]) {
+        seed.textContent = q[0]; bump(seed, 'enter'); bump(keys, 'deal'); setTimeout(function () { keys.classList.remove('deal'); }, 900);
+        bg.textContent = ''; q[0].split('').forEach(function (ch, k) { var g = h('i', null, ch); g.style.setProperty('--k', k); bg.append(g); });
+      }
       for (var i = 0; i < 3; i++) slots.append(h('span', 'xjd-s' + (pick[i] != null ? ' on' : '') + (done ? ' ok' : ''), pick[i] != null ? q[0][pick[i]] : ''));
       q[0].split('').forEach(function (ch, i) {
-        var b = btn('xjd-k' + (pick.indexOf(i) >= 0 ? ' used' : ''), ch, function () { add(i); });
+        var b = btn('xjd-k' + (pick.indexOf(i) >= 0 ? ' used' : ''), ch, function () { add(i); }); b.style.setProperty('--d', (i * 80) + 'ms');
         b.disabled = done || pick.indexOf(i) >= 0; keys.append(b);
       });
     }

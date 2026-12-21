@@ -21,7 +21,7 @@
 @font-face{font-family:'dm Cairo';src:url(assets/fonts/dm-cairo.woff2) format('woff2');font-weight:200 1000;font-style:normal;font-display:swap}
 /* Playable demos inside the phones. 1em is 4.4% of the phone's width, so each demo keeps its proportions at any size. */
 .apps .tile.dev::after { display: none; }
-.demo { position: relative; overflow: hidden; font-size: 4.4cqw; line-height: 1.3; text-align: start; -webkit-tap-highlight-color: transparent; }
+.demo { position: relative; overflow: clip; font-size: 4.4cqw; line-height: 1.3; text-align: start; -webkit-tap-highlight-color: transparent; }
 :where(.demo) button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation; }
 .demo button:disabled { cursor: default; }
 .demo button:focus-visible, .demo input:focus-visible, .demo [tabindex]:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
@@ -103,7 +103,7 @@
 .xph-scene { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
 .xph-spot { position: absolute; width: 11%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; border: 2px solid #f3ecdc !important; box-shadow: 0 0 0 .3em rgba(243, 236, 220, .25); animation: phSpot 1.8s ease-in-out infinite; }
 .xph-spot::after { content: ""; position: absolute; inset: 30%; border-radius: 50%; background: #f3ecdc; }
-.xph-plinth { left: 51%; top: 36%; }
+.xph-plinth { left: 47%; top: 36%; }
 .xph-con { left: 86%; top: 80%; }
 .xph-spot.seen { border-color: #8fd18a !important; animation: none; }
 .xph-spot.seen::after { background: #8fd18a; }
@@ -367,3 +367,12 @@ html.still .demo::before, html.still .demo::after, html.still .demo *::after { a
 .dev.full .xph-panel { font-size: 4.4cqw; gap: 3.4cqw; }
 .dev.full .xph-title { font-size: 7cqw; }
 .d-kooratna, .d-mishwar { font-size: 5.3cqw; }
+
+/* On the stage every game fills its box */
+.dev.full .d-kooratna { font-size: 4.5cqw; } .dev.full .d-mishwar { font-size: 4.5cqw; }
+.dev.full .xko-head { padding-top: 1.1em; } .dev.full .d-mishwar { padding-top: 1.2em; }
+@media (min-width: 981px) {
+  .dev.full.land .phone { border-radius: 18px; }
+  .dev.full .xph-panel { font-size: 18px; gap: 14px; padding: 24px 6px 0; } .dev.full .xph-title { font-size: 32px; }
+  .xph-text { min-height: 84px; gap: 6px; } .xph-b { font-size: 15px; padding: 13px 20px; }
+}

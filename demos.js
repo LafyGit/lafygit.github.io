@@ -463,7 +463,8 @@
   // Bots and clocks only run while their phone is on screen.
   if ('IntersectionObserver' in window) {
     var seen = new IntersectionObserver(function (es) { es.forEach(function (e) { e.target._seenNow = e.isIntersecting; }); }, { threshold: 0.4 });
-    [].forEach.call(document.querySelectorAll('[data-dev]'), function (t) { seen.observe(t); });
+    var watch = function () { [].forEach.call(document.querySelectorAll('[data-dev]'), function (t) { seen.unobserve(t); seen.observe(t); }); };
+    watch(); window.addEventListener('stage', watch);
   }
   [].forEach.call(document.querySelectorAll('[data-demo]'), function (r) {
     var f = D[r.getAttribute('data-demo')]; if (!f) return;

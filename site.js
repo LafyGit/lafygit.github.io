@@ -38,16 +38,48 @@
     else fallback();
   });
 
+  // The stage: one app plays at a time. Its icon in the row, a link to #app, or a hero icon brings it on.
+  var picks = [].slice.call(document.querySelectorAll('.picker button')), stageItems = [].slice.call(document.querySelectorAll('.apps > li'));
+  function stage(id, scroll) {
+    var li = document.getElementById(id), b = picks.filter(function (x) { return x.getAttribute('data-app') === id; })[0];
+    if (!li || !b) return false;
+    if (!li.classList.contains('on')) {
+      stageItems.forEach(function (x) { x.classList.toggle('on', x === li); });
+      picks.forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      var r = b.getBoundingClientRect(), l = li.getBoundingClientRect();
+      li.style.setProperty('--ox', (r.left + r.width / 2 - l.left).toFixed(0) + 'px');
+    }
+    var row = b.parentNode; // keep the chosen icon in view on phones, without moving the page
+    row.scrollBy({ left: b.getBoundingClientRect().left - row.getBoundingClientRect().left - (row.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' });
+    if (scroll) document.getElementById('appsH').scrollIntoView({ behavior: root.classList.contains('still') ? 'auto' : 'smooth' });
+    return true;
+  }
+  // Once an app has arrived, tell the watchers to look again so its bots, clocks and loops start.
+  stageItems.forEach(function (li) {
+    li.addEventListener('animationend', function (e) { if (e.target === li) window.dispatchEvent(new Event('stage')); });
+  });
+  picks.forEach(function (b) { b.addEventListener('click', function () { stage(b.getAttribute('data-app')); }); });
+  [].forEach.call(document.querySelectorAll('.intro a[href^="#"]'), function (a) {
+    a.addEventListener('click', function (e) {
+      var id = a.getAttribute('href').slice(1);
+      if (stage(id, true)) { e.preventDefault(); try { history.replaceState(null, '', '#' + id); } catch (x) {} }
+    });
+  });
+  function fromHash() { var id = location.hash.slice(1); if (id) stage(id, true); }
+  window.addEventListener('hashchange', fromHash); fromHash();
+
   // App tiles: flip through each app's screens with the arrows, the dots or a swipe.
   var devs = [].slice.call(document.querySelectorAll('[data-dev]'));
   devs.forEach(function (t) {
-    var n = t.querySelector('.track').children.length, caps = t.querySelectorAll('.caps b'), dots = t.querySelectorAll('.dots i');
+    var n = t.querySelector('.track').children.length, caps = t.querySelectorAll('.caps b'), dots = t.querySelectorAll('.dots i'), ths = t.parentNode.querySelectorAll('.th');
+    [].forEach.call(ths, function (b, j) { b.addEventListener('click', function () { t._go(j, true); }); });
     t._k = 0; t._touched = 0;
     t._go = function (i, user) {
       t._k = (i + n) % n; t.style.setProperty('--k', t._k);
       [].forEach.call(caps, function (c, j) { c.classList.toggle('on', j === t._k); });
       [].forEach.call(dots, function (d, j) { d.classList.toggle('on', j === t._k); });
       t.classList.toggle('at-demo', t._k === 0);
+      [].forEach.call(ths, function (b, j) { b.classList.toggle('on', j === t._k); });
       if (user) t._touched = Date.now();
     };
     t.querySelector('.prev').addEventListener('click', function () { t._go(t._k - 1, true); });
@@ -188,7 +220,7 @@
       cur.style.setProperty('--cx', fx.toFixed(1) + 'px'); cur.style.setProperty('--cy', fy.toFixed(1) + 'px');
       requestAnimationFrame(follow);
     })();
-    [].slice.call(document.querySelectorAll('.apps li')).forEach(function (a) {
+    [].slice.call(document.querySelectorAll('.apps > li')).forEach(function (a) {
       var tile = a.querySelector('.tile'); if (!tile) return;
       a.addEventListener('pointermove', function (e) {
         var r = tile.getBoundingClientRect();
@@ -244,8 +276,18 @@
     });
   }, { threshold: 0.25 });
   items.forEach(function (el) { io.observe(el); });
+  window.addEventListener('stage', function () { items.forEach(function (el) { if (el.closest('.apps')) { io.unobserve(el); io.observe(el); } }); });
   // Nothing ticks in a background tab.
   document.addEventListener('visibilitychange', function () {
     items.forEach(function (el) { if (document.hidden) stop(el); else if (el.classList.contains('live')) start(el); });
+  });
+
+  // The crew: each trip across brings a different app. Tap one and it hops.
+  var loads = picks.map(function (b) { return b.getAttribute('data-app'); });
+  [].forEach.call(document.querySelectorAll('.crew .bd'), function (w, n) {
+    var img = w.querySelector('.load'), k = n * 3;
+    w.addEventListener('animationiteration', function (e) { if (e.target === w) { k = (k + 1) % loads.length; img.src = 'assets/apps/icon-' + loads[k] + '.webp'; } });
+    w.addEventListener('click', function () { w.classList.remove('hop'); void w.offsetWidth; w.classList.add('hop'); });
+    w.addEventListener('animationend', function () { w.classList.remove('hop'); });
   });
 })();

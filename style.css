@@ -828,3 +828,7 @@ html.js .apps > li.landing .big { visibility: hidden; }
 .scene canvas, .scene img { -webkit-mask-image: linear-gradient(90deg, transparent, #000 3%, #000 98%, transparent); mask-image: linear-gradient(90deg, transparent, #000 3%, #000 98%, transparent); }
 @media (min-width: 1101px) { .who { max-width: min(25em, 88%); } }
 .dev.full.land:not(.at-demo) .track > img { opacity: calc(1 - .86 * var(--n1, 1)); }
+
+/* A sideways swipe moves the page's own things, never the browser's back button. */
+html, body { overscroll-behavior-x: none; }
+@media (max-width: 640px) { .scene { aspect-ratio: 1 / 1.24; } }

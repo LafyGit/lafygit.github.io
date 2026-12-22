@@ -127,6 +127,24 @@
   function fromHash() { var id = location.hash.slice(1); if (id) stage(id, true); }
   window.addEventListener('hashchange', fromHash); fromHash();
 
+  // Two fingers sideways on a trackpad (or a sideways wheel). The thing under the pointer follows the fingers, and vertical scrolling is left alone.
+  // o.move(dx) runs for every step. With o.start / o.end it is one step per swipe: the glide after the fingers lift is recognised and ignored.
+  window.lafySwipe = function (el, o) {
+    var g = null, timer = 0;
+    function finish() { if (g && g.x && !g.done && o.end) o.end(g.v > 0 ? 1 : -1); g = null; }
+    function begin(m) { g.done = false; g.peak = m; g.fall = 0; g.last = m; g.v = 0; if (o.start) o.start(); }
+    el.addEventListener('wheel', function (e) {
+      if (e.ctrlKey) return; var u = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerWidth : 1, x = e.deltaX * u, y = e.deltaY * u; if (e.shiftKey && !x) { x = y; y = 0; } var m = Math.abs(x);
+      clearTimeout(timer); timer = setTimeout(finish, 110);
+      if (!g) g = { x: false };
+      if (!g.x) { if (m < 1 || m <= Math.abs(y) * 1.15) return; g.x = true; begin(m); }
+      if (e.cancelable) e.preventDefault(); if (!m) return;
+      if (g.done) { if (m > g.low * 1.5 + 5) begin(m); else { g.low = Math.min(g.low, m); return; } }
+      g.v = g.v * .55 + x * .45; g.peak = Math.max(g.peak, m); g.fall = m < g.last ? g.fall + 1 : m > g.last ? 0 : g.fall; g.last = m; o.move(x);
+      if (o.end && g.peak > 10 && g.fall >= 4 && m < g.peak * .6) { g.done = true; g.low = m; o.end(g.v > 0 ? 1 : -1); }
+    }, { passive: false });
+  };
+
   // App stages: the game, then the app's screens. Swipe or drag them and they follow your finger; arrows, dots and thumbnails work too.
   var devs = [].slice.call(document.querySelectorAll('[data-dev]'));
   devs.forEach(function (t) {
@@ -157,13 +175,17 @@
     }
     ph.addEventListener('pointerup', up); ph.addEventListener('pointercancel', up); ph.addEventListener('lostpointercapture', function (e) { if (e.target === ph) up(e); }); // a finger's first target also lets go; ignore that one
     ph.addEventListener('click', function (e) { if (Date.now() - block < 350) { e.stopPropagation(); e.preventDefault(); } }, true);
-    var run = 0, lock = 0; ph.addEventListener('wheel', function (e) { if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; e.preventDefault(); if (Date.now() < lock) return; run += e.deltaX; if (Math.abs(run) > 50) { var k = t._k + (run > 0 ? 1 : -1); run = 0; lock = Date.now() + 520; if (k >= 0 && k < n) t._go(k, true); } }, { passive: false });
+    var wh = null; window.lafySwipe(t.closest('.apps > li') || ph, {
+      start: function () { wh = { k: t._k, pos: t._k }; t.classList.add('dragging'); },
+      move: function (dx) { wh.pos = Math.max(wh.k - 1, Math.min(wh.k + 1, wh.pos + dx / 330)); var p = wh.pos; lay(p < 0 ? p * .25 : p > n - 1 ? n - 1 + (p - n + 1) * .25 : p); },
+      end: function (dir) { var by = wh.pos - wh.k; t.classList.remove('dragging'); void t.offsetWidth; t._go(Math.max(0, Math.min(n - 1, wh.k + (Math.abs(by) > .5 || Math.abs(by) > .07 && Math.sign(by) === dir ? Math.sign(by) : 0))), true); }
+    });
     t._go(0);
   });
 
   // Motion. With reduced motion every tile keeps its finished frame and nothing below runs.
   // The names strip runs by itself and with the scroll. It can also be dragged, thrown, or tapped to open an app.
-  var band = document.querySelector('.band'), track = document.querySelector('.band-track'), run = document.querySelector('.band-run'), drift = 0, fling = 0, grab = null;
+  var band = document.querySelector('.band'), track = document.querySelector('.band-track'), run = document.querySelector('.band-run'), drift = 0, fling = 0, grab = null, pushed = -1e4;
   function place(y) { var w = run.offsetWidth; if (w) track.style.setProperty('--bx', (-(((y * .55 + drift) % w + w) % w)).toFixed(1) + 'px'); }
   if (band) {
     band.addEventListener('pointerdown', function (e) {
@@ -181,6 +203,7 @@
       if (e.type === 'pointerup' && !g.moved && g.cell) stage(g.cell.getAttribute('data-app'), true);
     };
     ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (n) { band.addEventListener(n, function (e) { if (n !== 'lostpointercapture' || e.target === band) drop(e); }); });
+    window.lafySwipe(band, { move: function (dx) { drift += dx; fling = 0; pushed = performance.now(); place(scrollY); } });
     band.addEventListener('dragstart', function (e) { e.preventDefault(); });
   }
 
@@ -256,7 +279,7 @@
     var v = y - lastY; lastY = y;
     skew += (Math.max(-9, Math.min(9, v * .35)) - skew) * .18;
     if (bandOn && run) {
-      if (!grab) { drift += dt * .045 - fling * dt / 1000; fling *= Math.exp(-dt / 650); }
+      if (!grab) { drift += dt * .045 * Math.max(0, Math.min(1, (t - pushed - 160) / 700)) - fling * dt / 1000; fling *= Math.exp(-dt / 650); }
       else { grab.v += ((grab.x - grab.seen) / dt * 1000 - grab.v) * Math.min(1, dt / 45); grab.seen = grab.x; }
       place(y);
       track.style.setProperty('--bs', (-skew).toFixed(2) + 'deg');

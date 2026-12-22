@@ -832,3 +832,19 @@ html.js .apps > li.landing .big { visibility: hidden; }
 /* A sideways swipe moves the page's own things, never the browser's back button. */
 html, body { overscroll-behavior-x: none; }
 @media (max-width: 640px) { .scene { aspect-ratio: 1 / 1.24; } }
+/* The model runs a little past its box, so nothing is ever cut at the edge, and it stays sharp without a mask. */
+.scene canvas, .scene img { inset: auto; left: -7%; top: -5%; width: 114%; height: auto; aspect-ratio: 1; max-width: none; -webkit-mask-image: none; mask-image: none; }
+h2, h3, .lead { text-wrap: balance; } .who, .line, .foot p, .pitch, .more p { text-wrap: pretty; }
+@media (max-width: 640px) {
+  .scene { width: auto; max-width: none; margin: -14px calc(var(--pad) * -.6) 0; aspect-ratio: 1 / 1.2; }
+  .scene canvas, .scene img { top: -4%; }
+  .svc-b { background: rgba(255, 255, 255, .62); } .svc button { padding: 13px 20px; font-size: 15px; }
+  .floor .band { margin-inline: calc(var(--pad) * -1); }
+  .make .spec { aspect-ratio: 16 / 10; } .make { gap: 36px; }
+  .btn { display: block; width: 100%; text-align: center; box-sizing: border-box; } .apps .btn { width: auto; display: inline-block; }
+}
+.intro { overflow: visible; }
+@media (max-width: 640px) { .scene { aspect-ratio: 1 / 1.13; margin-top: -8px; } .scene canvas, .scene img { top: -11%; } }
+main { overflow-x: clip; } main p { text-wrap: pretty; }
+@media (max-width: 640px) { .dock .app :is(span, b, small) { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.25; } }
+.spec :is(.sp-brand, .cell), .sp-brand { direction: ltr; text-align: left; } .dock .app .lbl { text-align: center; }

@@ -127,35 +127,39 @@
   function fromHash() { var id = location.hash.slice(1); if (id) stage(id, true); }
   window.addEventListener('hashchange', fromHash); fromHash();
 
-  // App tiles: flip through each app's screens with the arrows, the dots or a swipe.
+  // App stages: the game, then the app's screens. Swipe or drag them and they follow your finger; arrows, dots and thumbnails work too.
   var devs = [].slice.call(document.querySelectorAll('[data-dev]'));
   devs.forEach(function (t) {
-    var n = t.querySelector('.track').children.length, caps = t.querySelectorAll('.caps b'), dots = t.querySelectorAll('.dots i'), ths = t.parentNode.querySelectorAll('.th');
-    [].forEach.call(ths, function (b, j) { b.addEventListener('click', function () { t._go(j, true); }); });
+    var els = [].slice.call(t.querySelector('.track').children), n = els.length, caps = t.querySelectorAll('.caps b'), dots = t.querySelectorAll('.dots i'), ths = t.parentNode.querySelectorAll('.th'), ph = t.querySelector('.phone');
     t._k = 0; t._touched = 0;
-    t._go = function (i, user) {
-      t._k = (i + n) % n; t.style.setProperty('--k', t._k);
-      [].forEach.call(caps, function (c, j) { c.classList.toggle('on', j === t._k); });
-      [].forEach.call(dots, function (d, j) { d.classList.toggle('on', j === t._k); });
-      t.classList.toggle('at-demo', t._k === 0);
-      [].forEach.call(t.querySelector('.track').children, function (el, j) { var o = j - t._k; el.style.setProperty('--o', o); el.style.setProperty('--n1', Math.min(2.200, Math.abs(o))); if (!j) el.style.setProperty('--a', t._k ? 1 : 0); if (o) el.removeAttribute('data-now'); else el.setAttribute('data-now', ''); });
-      [].forEach.call(ths, function (b, j) { b.classList.toggle('on', j === t._k); });
-      if (user) t._touched = Date.now();
-    };
+    function lay(pos) {
+      els.forEach(function (el, j) { var o = j - pos; el.style.setProperty('--o', o.toFixed(3)); el.style.setProperty('--n1', Math.min(2.2, Math.abs(o)).toFixed(3)); if (!j) el.style.setProperty('--a', Math.min(1, Math.max(0, pos)).toFixed(3)); if (Math.abs(o) < .5) el.setAttribute('data-now', ''); else el.removeAttribute('data-now'); });
+      var k = Math.max(0, Math.min(n - 1, Math.round(pos)));
+      [[caps, 1], [dots, 1], [ths, 1]].forEach(function (l) { [].forEach.call(l[0], function (c, j) { c.classList.toggle('on', j === k); }); });
+      t.classList.toggle('at-demo', pos < .02);
+    }
+    t._go = function (i, user) { t._k = (i + n) % n; t.style.setProperty('--k', t._k); lay(t._k); if (user) t._touched = Date.now(); };
+    [].forEach.call(ths, function (b, j) { b.addEventListener('click', function () { t._go(j, true); }); });
     t.querySelector('.prev').addEventListener('click', function () { t._go(t._k - 1, true); });
     t.querySelector('.next').addEventListener('click', function () { t._go(t._k + 1, true); });
-    [].forEach.call(t.querySelectorAll('.track > img'), function (im, j) { im.addEventListener('click', function () { t._go(j + 1 === t._k ? t._k + 1 : j + 1, true); }); });
-    t._go(0);
-    // Swipe sideways on the phone to change screens. Taps go to the demo inside.
-    var ph = t.querySelector('.phone'), x0 = null, y0 = 0;
-    ph.addEventListener('pointerdown', function (e) { x0 = e.target.closest('input, .xft-sug') ? null : e.clientX; y0 = e.clientY; });
-    ph.addEventListener('pointerup', function (e) {
-      if (x0 === null) return;
-      var dx = e.clientX - x0, dy = e.clientY - y0; x0 = null;
-      if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.5) t._go(t._k + (dx < 0 ? 1 : -1), true);
+    els.slice(1).forEach(function (im, j) { im.addEventListener('click', function () { t._go(j + 1 === t._k ? t._k + 1 : j + 1, true); }); });
+    var d = null, block = 0;
+    ph.addEventListener('pointerdown', function (e) { if (e.button || e.target.closest('input, .xft-sug')) return; d = { id: e.pointerId, x: e.clientX, y: e.clientY, k: t._k, pos: t._k, lx: e.clientX, lt: e.timeStamp, v: 0, on: false }; });
+    ph.addEventListener('pointermove', function (e) {
+      if (!d || e.pointerId !== d.id) return; var dx = e.clientX - d.x, dy = e.clientY - d.y;
+      if (!d.on) { if (Math.abs(dx) < 9) return; if (Math.abs(dx) < Math.abs(dy) * 1.2) { d = null; return; } d.on = true; d.x = e.clientX; dx = 0; t.classList.add('dragging'); try { ph.setPointerCapture(d.id); } catch (x) {} }
+      var w = t._k || d.k ? els[Math.max(1, d.k)].offsetWidth * (t.classList.contains('land') ? .7 : .75) : t.offsetWidth * .6, p = d.k - dx / w; if (p < 0) p *= .25; if (p > n - 1) p = n - 1 + (p - n + 1) * .25;
+      d.v = d.v * .6 + (e.clientX - d.lx) / Math.max(1, e.timeStamp - d.lt) * .4; d.lx = e.clientX; d.lt = e.timeStamp; d.pos = p; lay(p);
     });
+    function up(e) {
+      if (!d || e.pointerId !== d.id) return; var g = d; d = null; if (!g.on) return; block = Date.now(); t.classList.remove('dragging'); void t.offsetWidth;
+      var k = Math.round(g.pos); if (e.type === 'pointerup' && Math.abs(g.v) > .25 && k === g.k) k += g.v < 0 ? 1 : -1; t._go(Math.max(0, Math.min(n - 1, k)), true);
+    }
+    ph.addEventListener('pointerup', up); ph.addEventListener('pointercancel', up); ph.addEventListener('lostpointercapture', function (e) { if (e.target === ph) up(e); }); // a finger's first target also lets go; ignore that one
+    ph.addEventListener('click', function (e) { if (Date.now() - block < 350) { e.stopPropagation(); e.preventDefault(); } }, true);
+    var run = 0, lock = 0; ph.addEventListener('wheel', function (e) { if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; e.preventDefault(); if (Date.now() < lock) return; run += e.deltaX; if (Math.abs(run) > 50) { var k = t._k + (run > 0 ? 1 : -1); run = 0; lock = Date.now() + 520; if (k >= 0 && k < n) t._go(k, true); } }, { passive: false });
+    t._go(0);
   });
-
 
   // Motion. With reduced motion every tile keeps its finished frame and nothing below runs.
   // The names strip runs by itself and with the scroll. It can also be dragged, thrown, or tapped to open an app.
@@ -176,7 +180,7 @@
       var g = grab; grab = null; band.classList.remove('held'); fling = Math.max(-2600, Math.min(2600, g.v));
       if (e.type === 'pointerup' && !g.moved && g.cell) stage(g.cell.getAttribute('data-app'), true);
     };
-    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (n) { band.addEventListener(n, drop); });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (n) { band.addEventListener(n, function (e) { if (n !== 'lostpointercapture' || e.target === band) drop(e); }); });
     band.addEventListener('dragstart', function (e) { e.preventDefault(); });
   }
 

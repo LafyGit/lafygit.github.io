@@ -100,25 +100,8 @@
 
 /* Pocket Heist (landscape) */
 .d-pocket-heist { background: #142a30; }
-.xph-scene { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
-.xph-spot { position: absolute; width: 11%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; border: 2px solid #f3ecdc !important; box-shadow: 0 0 0 .3em rgba(243, 236, 220, .25); animation: phSpot 1.8s ease-in-out infinite; }
-.xph-spot::after { content: ""; position: absolute; inset: 30%; border-radius: 50%; background: #f3ecdc; }
-.xph-plinth { left: 47%; top: 36%; }
-.xph-con { left: 86%; top: 80%; }
-.xph-spot.seen { border-color: #8fd18a !important; animation: none; }
-.xph-spot.seen::after { background: #8fd18a; }
-.xph-plinth.gone { opacity: 0; pointer-events: none; }
 @keyframes phSpot { 50% { box-shadow: 0 0 0 .8em rgba(243, 236, 220, 0); } }
-.xph-alarm { position: absolute; inset: 0; pointer-events: none; background: rgba(220, 40, 30, .55); opacity: 0; }
-.xph-alarm.on { animation: phAlarm 1.6s; }
 @keyframes phAlarm { 10%, 40%, 70% { opacity: 1; } 25%, 55%, 100% { opacity: 0; } }
-.xph-panel { width: 100%; display: none; flex-direction: column; gap: 2.4cqw; color: #f3ecdc; font: 400 3.9cqw/1.5 "dm Fraunces", Georgia, serif; }
-.dev.at-demo .xph-panel { display: flex; }
-.xph-title { font: italic 600 5.4cqw/1.1 "dm Fraunces", Georgia, serif; }
-.xph-text { display: flex; flex-direction: column; gap: 1.4cqw; min-height: 16cqw; }
-.xph-acts { display: flex; flex-wrap: wrap; gap: 2cqw; }
-.xph-b { font: 600 3.5cqw/1 "Alexandria", sans-serif; color: #142a30; background: #f3ecdc; border: 0; border-radius: 99px; padding: 2.4cqw 3.6cqw; min-height: 36px; cursor: pointer; }
-.xph-b:hover { background: #fff; }
 
 /* كورتنا */
 .d-kooratna { display: flex; flex-direction: column; background: #f6f4ee; color: #10241a; font-family: "dm Tajawal", sans-serif; font-weight: 500; }
@@ -238,7 +221,6 @@ html.still .demo *, html.still .demo { animation: none !important; transition: n
 .dev.full.run .phone { animation: none; }
 .dev.full .side { padding: 0 6% 6%; box-sizing: border-box; }
 .dev.full.land .side { padding-top: 4%; }
-.dev.full .xph-panel { padding: 5% 6% 0; box-sizing: border-box; }
 .dev.full .demo { font-size: 3.6cqw; }
 .dev.full .d-sudoku-squads { font-size: 3.4cqw; padding: 1.4em 1.4em .6em; background: transparent; }
 .dev.full .d-sudoku-squads .xss-grid { width: min(100%, 24em); align-self: center; }
@@ -276,14 +258,10 @@ html.still .demo *, html.still .demo { animation: none !important; transition: n
 .d-sudoku-squads > * { position: relative; }
 
 /* Pocket Heist: slow camera drift and a sweeping security light */
-.xph-scene { animation: phPan 16s ease-in-out infinite alternate; }
 @keyframes phPan { from { scale: 1.02; translate: -1% 0; } to { scale: 1.1; translate: 1.5% -1.5%; } }
 .d-pocket-heist::before { content: ""; position: absolute; z-index: 1; inset: 0; pointer-events: none; background: radial-gradient(18% 40% at var(--lx, 20%) 60%, rgba(255, 236, 180, .28), transparent 70%); animation: phLight 7s ease-in-out infinite alternate; mix-blend-mode: screen; }
 @property --lx { syntax: "<percentage>"; inherits: false; initial-value: 20%; }
 @keyframes phLight { to { --lx: 80%; } }
-.xph-spot { z-index: 2; }
-.xph-text span { animation: dmIn .5s var(--out) both; }
-.xph-text span:nth-child(2) { animation-delay: .25s; } .xph-text span:nth-child(3) { animation-delay: .5s; }
 
 /* Outbid: the card flips, the bid ticks up, SOLD stamps down */
 .xob-card { position: relative; perspective: 40em; }
@@ -363,8 +341,6 @@ html.still .demo::before, html.still .demo::after, html.still .demo *::after { a
 .dev.full .xob-price { font-size: 1.6em; }
 .dev.full .xft-list li { padding: .5em .7em; }
 .dev.full.land .side { margin-top: auto; }
-.dev.full .xph-panel { font-size: 4.4cqw; gap: 3.4cqw; }
-.dev.full .xph-title { font-size: 7cqw; }
 .d-kooratna, .d-mishwar { font-size: 5.3cqw; }
 
 /* On the stage every game fills its box */
@@ -372,6 +348,27 @@ html.still .demo::before, html.still .demo::after, html.still .demo *::after { a
 .dev.full .xko-head { padding-top: 1.1em; } .dev.full .d-mishwar { padding-top: 1.2em; }
 @media (min-width: 981px) {
   .dev.full.land .phone { border-radius: 18px; }
-  .dev.full .xph-panel { font-size: 18px; gap: 14px; padding: 24px 6px 0; } .dev.full .xph-title { font-size: 32px; }
-  .xph-text { min-height: 84px; gap: 6px; } .xph-b { font-size: 15px; padding: 13px 20px; }
 }
+
+/* KRILLER: the app's own prompt panel */
+.xkr-tape i.now { border-color: #fff0cf; box-shadow: 0 0 0 1px #fff0cf; } .xkr-clock.low { color: #ff7a5c; }
+.xkr-bar { padding: .7em .8em .9em; gap: .45em .5em; } .xkr-bar[hidden], .xkr-res[hidden] { display: none; }
+.xkr-ask { grid-column: 1 / -1; font-size: 1.5em; line-height: 1.05; color: #fff0cf; } .xkr-ask.enter { animation: dmIn .5s var(--out) both; }
+.xkr-clue { grid-column: 1 / -1; font-size: .9em; line-height: 1.2; color: rgba(255, 240, 207, .72); } .xkr-clue.no { color: #ff9a7c; }
+.xkr-mid { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; min-height: 1.9em; } .xkr-sug { margin-inline-end: auto; }
+.xkr-s { border: 2px solid #83d8c6 !important; background: #24454c !important; color: #fff0cf !important; padding: .25em .6em !important; } .xkr-skip { font-size: .9em; background: none !important; color: rgba(255, 240, 207, .72) !important; text-decoration: underline; padding: .3em 0 !important; margin-inline-start: auto; }
+.xkr-in { min-width: 0; background: #fff0cf; color: #142130; border: 2px solid #83d8c6; text-transform: none; padding: .5em .6em; font-size: 1.15em; } .xkr-in::placeholder { color: rgba(20, 33, 48, .55); }
+.xkr-go { display: flex; align-items: center; gap: .4em; background: #fff0cf !important; letter-spacing: 0; font-size: 1.1em; } .xkr-go i { width: .7em; height: .7em; border-radius: 50%; background: #e07a5f; }
+.xkr-bar.bad { animation: xkBad .35s; } @keyframes xkBad { 25% { translate: -5px 0; } 60% { translate: 4px 0; } }
+.xkr-res { padding: .7em .8em .9em; display: flex; flex-direction: column; gap: .5em; } .xkr-rc { background: #24454c; padding: .7em .8em; display: flex; flex-direction: column; gap: .3em; animation: dmPop .35s var(--out); } .xkr-rr { display: flex; justify-content: space-between; font-size: 1.5em; color: #fff0cf; } .xkr-plus { color: #f4b860; } .xkr-rc p { font-size: .95em; color: rgba(255, 240, 207, .85); }
+.xkr-nx { background: #fff0cf !important; color: #142130 !important; padding: .55em !important; font-size: 1.1em; } .xkr-fin { font-size: .9em; text-align: center; max-width: 18em; line-height: 1.25; }
+/* Pocket Heist: the mini level */
+.d-pocket-heist { background: #07151b; color: #f3ecdc; overflow: hidden; font: 500 15px/1.4 "dm Fraunces", Georgia, serif; }
+.d-pocket-heist.loading::after { content: ""; position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px; border-radius: 50%; border: 3px solid rgba(243, 236, 220, .25); border-top-color: #f3ecdc; animation: xhSpin .8s linear infinite; } @keyframes xhSpin { to { rotate: 1turn; } }
+.xh-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: pointer; outline: none; touch-action: pan-y; }
+.xh-cv:focus-visible { box-shadow: inset 0 0 0 3px #9fc7ff; }
+.xh-bar { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; align-items: center; gap: 10px; padding: 9px 14px; border-radius: 12px; background: rgba(7, 21, 27, .82); pointer-events: none; } .xh-goal { font-weight: 600; font-size: 15.5px; line-height: 1.25; }
+.xh-dots { flex: none; display: flex; gap: 5px; } .xh-dots i { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid #f3ecdc; } .xh-dots i.done { background: #9fe0a0; border-color: #9fe0a0; } .xh-dots i.on { background: #f3ecdc; }
+.xh-tip { position: absolute; left: 12px; right: 12px; bottom: 12px; text-align: center; font-size: 14.5px; text-shadow: 0 1px 3px #07151b, 0 0 8px #07151b; pointer-events: none; }
+.xh-card { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 24px; text-align: center; background: rgba(7, 21, 27, .66); } .xh-card.on { display: flex; animation: dmPop .35s var(--out); }
+.xh-title { font: italic 600 34px/1.1 "dm Fraunces", Georgia, serif; } .xh-card p { max-width: 25em; font-size: 16px; } .xh-go { margin-top: 8px; border: 0; border-radius: 99px; background: #f3ecdc; color: #142a30; padding: 14px 26px; font: 700 15px/1 "Alexandria", sans-serif; cursor: pointer; } .xh-go:hover { background: #fff; }

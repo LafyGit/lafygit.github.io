@@ -805,3 +805,26 @@ html.js .apps > li.landing .big { visibility: hidden; }
 .rb-jd i { font-style: normal; }
 @media (min-width: 1101px) { h1 { font-size: clamp(56px, 9.2vw, 136px); } html[lang="ar"] h1 { font-size: clamp(54px, 8.2vw, 120px); } }
 .scene canvas, .scene img { -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 5%, #000 88%, transparent); }
+
+/* Every app gets the same size in the row. */
+.picker { align-items: flex-start; } .picker button { width: 108px; } .picker img { width: 80px; height: 80px; border-radius: 19px; opacity: 1; scale: .94; } .picker .lbl { font-size: 13.5px; font-weight: 600; white-space: nowrap; }
+@media (max-width: 1100px) { .picker button { width: 88px; } .picker img { width: 66px; height: 66px; border-radius: 16px; } .picker .lbl { font-size: 12.5px; } }
+.how { max-width: 36ch; margin: 24px 0 0; padding-top: 18px; border-top: 1px solid color-mix(in srgb, currentColor 24%, transparent); font-size: 15px; line-height: 1.55; opacity: .92; } .how b { display: block; font-weight: 700; }
+.info .thumbs { margin-top: 26px; }
+/* Swiping */
+.dev .phone { cursor: grab; } .dev.at-demo .phone { cursor: auto; } .dev.dragging .phone { cursor: grabbing; } .dev.dragging .track > * { transition: none !important; }
+.dev.full:not(.at-demo) .track > img { will-change: transform; }
+.apps .tile.dev.full.land { height: 650px; box-shadow: none; } .dev.full.land .phone { flex: 1; min-height: 0; width: 100%; aspect-ratio: auto; border-radius: 22px; } .apps > li.wide .tile.dev.full.land { height: 610px; }
+.dev.full.land .track > img { transform: translate(-50%, -50%) translateX(calc(var(--o, 1) * 74%)) perspective(1100px) rotateY(calc(var(--o, 1) * -20deg)) scale(calc(1 - .2 * var(--n1, 1))); }
+@media (max-width: 980px) { .apps .tile.dev.full.land, .apps > li.wide .tile.dev.full.land { height: min(560px, 150vw); max-width: none; } .how { grid-column: 1 / -1; margin-top: 14px; padding-top: 12px; font-size: 14px; max-width: none; } }
+/* The three services, on the 3D model */
+.scene { aspect-ratio: 1 / 1.09; } .scene canvas, .scene img { height: auto; bottom: auto; aspect-ratio: 1; }
+.svc { position: absolute; inset-inline: 0; bottom: 0; display: grid; justify-items: center; gap: 9px; opacity: 0; transition: opacity .4s; } .scene.ready .svc { opacity: 1; } .scene:not(.ready) .svc { visibility: hidden; }
+.svc-b { display: flex; gap: 4px; padding: 5px; border-radius: 99px; background: rgba(255, 255, 255, .5); } .svc button { border: 0; border-radius: 99px; padding: 11px 20px; background: none; color: var(--ink); font: 600 14.5px/1 "Alexandria", sans-serif; cursor: pointer; transition: background-color .3s, color .3s; } .svc button:hover { background: rgba(255, 255, 255, .6); } .svc button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.svc-p { display: grid; margin: 0; font-size: 14.5px; color: var(--ink); text-align: center; } .svc-p > span { grid-area: 1 / 1; opacity: 0; transition: opacity .35s; } .svc-p > span.on { opacity: 1; }
+.apps .tile.dev.full.land .phone { flex: 1 1 auto; height: 100%; min-height: 0; aspect-ratio: auto; border-radius: 22px; box-shadow: none; }
+.apps .tile.dev.full.land.at-demo .phone { box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--fg) 22%, transparent); }
+.scene { aspect-ratio: 1 / 1.13; }
+.scene canvas, .scene img { -webkit-mask-image: linear-gradient(90deg, transparent, #000 3%, #000 98%, transparent); mask-image: linear-gradient(90deg, transparent, #000 3%, #000 98%, transparent); }
+@media (min-width: 1101px) { .who { max-width: min(25em, 88%); } }
+.dev.full.land:not(.at-demo) .track > img { opacity: calc(1 - .86 * var(--n1, 1)); }

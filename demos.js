@@ -16,11 +16,15 @@
   function every(ms, r, f) { return setInterval(function () { if (onStage(r)) f(); }, ms); }
   var D = {};
 
-  /* ── KRILLER: drop your answers and sink. ── */
+  /* ── KRILLER: the app's own prompt, box and bench: name one, and rarer answers sink deeper. ── */
+  var KR = [ // demo word lists: the later the group, the rarer the answer (+1 to +4)
+    ['Name a river in Asia.', 'a well-known one floats, a rare one sinks', ['ganges,ganga,yangtze,mekong,indus,yellow river,yellow', 'tigris,euphrates,brahmaputra,jordan,ob,amur,volga', 'irrawaddy,ayeyarwady,yamuna,pearl,pearl river,lena,yenisei,chao phraya,red river,kaveri,cauvery,godavari,krishna,narmada,syr darya,amu darya,jhelum,ravi,chenab,sutlej,han,han river', 'salween,irtysh,kolyma,ural,indigirka,tarim,karun,orkhon,kapuas,mahakam,padma,meghna,teesta,shinano,naktong,nakdong,yalu,tumen,selenga,ili,helmand,litani,orontes,yarmouk,zab,sepik,beas,tapti,mahanadi,jialing,songhua,sungari,min,tone,ishikari,rajang,kinabatangan,pasig,cagayan,vilyuy,aldan,angara']],
+    ['Name a sea animal.', 'everyone says shark: try something stranger', ['shark,whale,dolphin,fish,octopus,turtle,sea turtle,crab,seal', 'jellyfish,squid,lobster,shrimp,penguin,seahorse,starfish,tuna,salmon,orca,killer whale,ray,stingray,eel,walrus,sea lion,clam,oyster,clownfish', 'krill,manatee,dugong,narwhal,beluga,barracuda,manta ray,sea urchin,urchin,sea otter,otter,swordfish,cuttlefish,anemone,sea anemone,coral,pufferfish,hammerhead,mussel,scallop,anglerfish,sardine,anchovy,cod,grouper,hamour', 'nautilus,blobfish,sea cucumber,coelacanth,axolotl,sea slug,nudibranch,isopod,lanternfish,vampire squid,sunfish,mola mola,porpoise,sea dragon,leafy seadragon,mantis shrimp,barnacle,plankton,copepod,hagfish,lamprey,wolffish,stonefish,lionfish,remora,sea sponge,sponge,siphonophore,limpet,abalone,conch,cowrie,sturgeon,gulper eel,oarfish,goblin shark']],
+    ['Name a musical instrument.', 'the obvious ones barely move the needle', ['guitar,piano,drum,drums,violin,flute', 'trumpet,saxophone,cello,harp,keyboard,bass,clarinet,organ,ukulele,harmonica,bass guitar,tambourine', 'oud,trombone,tuba,banjo,viola,xylophone,accordion,bagpipes,oboe,recorder,mandolin,synthesizer,sitar,triangle,double bass,cymbals,french horn,maracas,lute,rebab,rababa,qanun,ney,daf,darbuka,tabla', 'bassoon,theremin,didgeridoo,kalimba,glockenspiel,marimba,zither,hurdy gurdy,harpsichord,erhu,koto,shamisen,balalaika,bouzouki,djembe,melodica,cor anglais,piccolo,vuvuzela,kazoo,gong,timpani,celesta,cajon,hang,handpan,lyre,concertina,ocarina,saz,santur,simsimiyya,mizmar,guzheng,pipa,euphonium,flugelhorn,vibraphone,cowbell,autoharp']],
+  ];
   D.kriller = function (r) {
-    var depth, round, left, started, timer;
-    var top = h('div', 'xkr-top'), dEl = h('b', 'xkr-depth'), cEl = h('b', 'xkr-clock');
-    var tape = h('div', 'xkr-tape');
+    var N = KR.length, depth, round, left, started, phase, best;
+    var top = h('div', 'xkr-top'), dEl = h('b', 'xkr-depth'), cEl = h('b', 'xkr-clock'), tape = h('div', 'xkr-tape');
     top.append(dEl, cEl);
     var sea = h('div', 'xkr-sea'), layer = h('div', 'xkr-layer');
     [['most colour has', 'drained to blue', 9], ['THE TWILIGHT', 'ZONE', 20], ['lanternfish hide down', 'here by day', 30]].forEach(function (n, i) {
@@ -29,53 +33,45 @@
     var krill = h('i', 'xkr-krill'), cable = h('i', 'xkr-cable');
     for (var b = 0; b < 9; b++) { var bu = h('i', 'xkr-bub'); bu.style.left = (8 + Math.random() * 84) + '%'; bu.style.animationDelay = (-Math.random() * 6).toFixed(2) + 's'; bu.style.animationDuration = (4 + Math.random() * 4).toFixed(2) + 's'; bu.style.setProperty('--s', (.25 + Math.random() * .45).toFixed(2) + 'em'); sea.append(bu); }
     sea.append(layer, cable, krill);
-    var form = h('form', 'xkr-bar'), lab = h('label', 'xkr-lab'), inp = h('input', 'xkr-in'), go = h('button', 'xkr-go', 'DROP');
-    inp.maxLength = 18; inp.autocomplete = 'off'; inp.spellcheck = false; inp.placeholder = 'type any word'; inp.setAttribute('aria-label', 'Your answer');
-    form.append(lab, inp, go);
-    var note = h('p', 'xkr-note2', 'In the app, rarer answers sink deeper. Here, every answer drops 30m.');
-    var end = h('div', 'xkr-end');
-    r.append(top, tape, sea, form, note, end);
+    var form = h('form', 'xkr-bar'), lab = h('span', 'xkr-lab'), ask = h('label', 'xkr-ask'), clue = h('p', 'xkr-clue'), sug = h('span', 'xkr-sug'), inp = h('input', 'xkr-in'), go = h('button', 'xkr-go');
+    inp.id = 'xkr-in'; ask.htmlFor = 'xkr-in'; go.type = 'submit'; go.append(h('i', ''), 'Record'); clue.setAttribute('aria-live', 'polite');
+    var skip = btn('xkr-skip', 'Skip prompt', function () { score(0, ''); }), mid = h('div', 'xkr-mid'); mid.append(sug, skip);
+    inp.maxLength = 22; inp.autocomplete = 'off'; inp.spellcheck = false; inp.placeholder = 'Type one answer'; inp.setAttribute('autocapitalize', 'off'); inp.setAttribute('autocorrect', 'off');
+    form.append(lab, ask, clue, mid, inp, go);
+    var res = h('div', 'xkr-res'), end = h('div', 'xkr-end');
+    r.append(top, tape, sea, form, res, end);
 
-    function paint() {
-      dEl.textContent = 'DEPTH ' + depth + 'm';
-      cEl.textContent = '0:' + (left < 10 ? '0' : '') + left;
-      lab.textContent = 'PROMPT ' + Math.min(round + 1, 5) + ' OF 5';
-      layer.style.transform = 'translateY(' + (-depth / 10) + 'em)';
-      cable.style.height = 'calc(' + (3 + Math.min(depth, 150) / 15) + 'em)';
-      krill.style.top = (3 + Math.min(depth, 150) / 15) + 'em';
+    function norm(w) { return w.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/^(the|a|an) /, '').replace(/ river$/, '').replace(/[^a-z ]/g, ' ').replace(/ +/g, ' ').trim(); }
+    function far(a, c) { var d = [], i, j; for (i = 0; i <= a.length; i++) { d[i] = [i]; for (j = 1; j <= c.length; j++) d[i][j] = i ? Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === c[j - 1] ? 0 : 1)) : j; } return d[a.length][c.length]; }
+    function find(w) { // exact, then a plural, then "did you mean"
+      var hit = null, near = null, nd = 9, L = KR[round][2];
+      L.forEach(function (g, k) { g.split(',').forEach(function (x) { var y = norm(x); if (y === w || y + 's' === w || y === w + 's') hit = [k + 1, x]; var d = far(y, w); if (d < nd) { nd = d; near = x; } }); });
+      return hit || (nd <= (w.length > 5 ? 2 : 1) ? ['?', near] : null);
     }
-    function reset() {
-      depth = 0; round = 0; left = 25; started = false; tape.textContent = '';
-      for (var i = 0; i < 5; i++) tape.append(h('i'));
-      end.classList.remove('on'); end.textContent = ''; form.hidden = false; inp.value = ''; paint();
+    function clock() { cEl.textContent = '0:' + (left < 10 ? '0' : '') + left; cEl.classList.toggle('low', left < 6 && phase === 'ask'); }
+    function sink() { dEl.textContent = 'DEPTH ' + depth + 'm'; layer.style.transform = 'translateY(' + (-depth / 14) + 'em)'; krill.style.top = cable.style.height = 'calc(' + (3 + depth / 40) + 'em)'; }
+    function prompt() {
+      phase = 'ask'; left = 25; inp.value = ''; sug.textContent = ''; form.hidden = false; res.hidden = true; lab.textContent = 'PROMPT ' + (round + 1) + ' OF ' + N; ask.textContent = KR[round][0]; clue.textContent = 'Tip: ' + KR[round][1] + '.'; clue.className = 'xkr-clue'; bump(ask, 'enter');
+      [].forEach.call(tape.children, function (c, i) { c.classList.toggle('now', i === round); }); clock();
     }
-    function next(gotAnswer, word) {
-      var slot = tape.children[round];
-      bump(dEl);
-      if (gotAnswer) { depth += 30; slot.textContent = word.slice(0, 6).toUpperCase(); slot.className = 'got'; }
-      else { slot.textContent = '—'; slot.className = 'miss'; }
-      round++; left = 25; inp.value = '';
-      krill.classList.remove('drop'); void krill.offsetWidth; krill.classList.add('drop');
-      paint();
-      if (round === 5) finish();
+    function score(pts, word) {
+      phase = 'res'; var slot = tape.children[round]; slot.textContent = pts ? '◆◆◆◆'.slice(0, pts) : '—'; slot.className = pts ? 'got' : 'miss'; depth += pts * 25; if (pts && (!best || pts > best[0])) best = [pts, word]; bump(dEl); krill.classList.remove('drop'); void krill.offsetWidth; krill.classList.add('drop'); sink(); cEl.textContent = '–';
+      res.textContent = ''; var c = h('div', 'xkr-rc'), a = h('div', 'xkr-rr'); a.append(h('b', '', pts ? word : 'No answer'), h('b', 'xkr-plus', '+' + pts)); c.append(h('span', 'xkr-lab', 'YOUR ANSWER'), a, h('p', '', pts === 4 ? 'Rare. +100m, as deep as one answer goes.' : pts === 3 ? 'Few people say that. +75m.' : pts === 2 ? 'Not bad. +50m.' : pts ? 'Everyone says that. Only +25m.' : 'No depth for this one.'));
+      res.append(c, btn('xkr-nx', round === N - 1 ? 'See your tape' : 'Next prompt', function () { round++; if (round === N) finish(); else { prompt(); inp.focus({ preventScroll: true }); } })); form.hidden = true; res.hidden = false;
     }
     function finish() {
-      started = false; form.hidden = true; end.textContent = '';
-      var card = h('div', 'xkr-card');
-      card.append(h('b', 'xkr-c1', 'KRILLER · DEMO TAPE'), h('span', 'xkr-c2', 'FINAL DEPTH'), h('b', 'xkr-c3', depth + 'm'));
-      end.append(card, btn('xkr-again', 'Dive again', reset));
-      end.classList.add('on');
+      phase = 'end'; res.hidden = true; end.textContent = ''; var card = h('div', 'xkr-card'); card.append(h('b', 'xkr-c1', 'KRILLER · DEMO TAPE'), h('span', 'xkr-c2', 'FINAL DEPTH'), h('b', 'xkr-c3', depth + 'm'), h('span', 'xkr-c2', best ? 'Deepest answer: ' + best[1] + ' +' + best[0] : 'No answers this time'));
+      end.append(card, h('p', 'xkr-fin', 'The app has five new prompts every day. Points here are for the demo.'), btn('xkr-again', 'Dive again', reset)); end.classList.add('on');
     }
+    function reset() { depth = 0; round = 0; started = false; best = null; tape.textContent = ''; tape.style.gridTemplateColumns = 'repeat(' + N + ',1fr)'; for (var i = 0; i < N; i++) tape.append(h('i')); end.classList.remove('on'); sink(); prompt(); }
     form.addEventListener('submit', function (e) {
-      e.preventDefault(); var w = inp.value.trim();
-      if (!w) { inp.focus(); return; }
-      started = true; next(true, w);
+      e.preventDefault(); if (phase !== 'ask') return; var w = norm(inp.value); if (!w) { inp.focus(); return; } started = true;
+      var f = find(w); sug.textContent = '';
+      if (f && f[0] !== '?') { score(f[0], f[1].charAt(0).toUpperCase() + f[1].slice(1)); return; }
+      bump(form, 'bad'); clue.className = 'xkr-clue no'; if (f) { clue.textContent = 'Close. Did you mean:'; sug.append(btn('xkr-s', f[1].charAt(0).toUpperCase() + f[1].slice(1) + '?', function () { inp.value = f[1]; form.requestSubmit ? form.requestSubmit() : go.click(); })); } else clue.textContent = 'Not on this demo’s list. Try another.';
     });
     inp.addEventListener('input', function () { started = true; });
-    timer = every(1000, r, function () {
-      if (!started || round >= 5) return;
-      left--; if (left <= 0) next(false); else paint();
-    });
+    every(1000, r, function () { if (!started || phase !== 'ask') return; left--; clock(); if (left <= 0) score(0, ''); });
     reset();
   };
 
@@ -110,7 +106,7 @@
         else c.setAttribute('aria-label', 'Empty cell');
         grid.append(c); return c;
       });
-      msg.textContent = 'Pick an empty cell, then a number.'; msg.className = 'xss-msg'; paint();
+      msg.textContent = 'Fill more cells than the bot: pick an empty cell, then a number.'; msg.className = 'xss-msg'; paint();
     }
     function empties() { return cells.map(function (c, i) { return i; }).filter(function (i) { return !cells[i].textContent; }); }
     function pick(i) {
@@ -182,46 +178,12 @@
     show();
   };
 
-  /* ── Pocket Heist: the salon from the first mission. ── */
-  D['pocket-heist'] = function (r, t) {
-    var panel = t.querySelector('.xph-panel');
-    var img = h('img', 'xph-scene'); img.src = 'assets/phones/pocket-heist-1.webp'; img.alt = 'The salon in Dorothea Quill’s gallery'; img.draggable = false;
-    var plinth = btn('xph-spot xph-plinth', '', function () { look(); }), con = btn('xph-spot xph-con', '', function () { disarm(); });
-    plinth.setAttribute('aria-label', 'Look at the plinth'); con.setAttribute('aria-label', 'Look at the console');
-    var flash = h('i', 'xph-alarm');
-    r.append(img, plinth, con, flash);
-    var title = h('b', 'xph-title', 'The Indigo Bird'), text = h('p', 'xph-text'), acts = h('div', 'xph-acts');
-    panel.append(title, text, acts);
-    var seen, safe;
-    function say(lines, buttons) {
-      text.textContent = ''; lines.forEach(function (l) { text.append(h('span', null, l)); });
-      acts.textContent = ''; buttons.forEach(function (b) { acts.append(btn('xph-b', b[0], b[1])); });
-    }
-    function menu(lines) {
-      var b = [['Look at the plinth', look]];
-      if (seen) b.push([safe ? 'Weight plate: disarmed' : 'Disarm the weight plate', disarm]);
-      b.push(['Take the Indigo Bird', take]);
-      say(lines, b);
-    }
-    function look() { seen = true; plinth.classList.add('seen'); menu(['A red light blinks under the plinth: a weight plate.']); }
-    function disarm() {
-      if (!seen) { menu(['Find out how the Bird’s plinth is alarmed.']); return; }
-      safe = true; con.classList.add('seen'); menu(['Weight plate: disarmed']);
-    }
-    function take() {
-      if (!safe) {
-        flash.classList.remove('on'); void flash.offsetWidth; flash.classList.add('on');
-        say(['The weight plate trips. The alarm sounds and the front door locks itself.'], [['Try again', start]]);
-        return;
-      }
-      plinth.classList.add('gone');
-      say(['The plate stays silent.', 'The Bird is warm from the spotlight, and a tiny inked “14” shows on its unglazed foot, beside a worn embossed circle.', 'The Bird in hand.'], [['Play again', start]]);
-    }
-    function start() {
-      seen = false; safe = false; plinth.className = 'xph-spot xph-plinth'; con.className = 'xph-spot xph-con';
-      menu(['Dorothea Quill’s private gallery opens for one evening, and you are on the guest list. In the salon, on a plinth that knows its own weight, sits a small blue ceramic bird.']);
-    }
-    start();
+  /* ── Pocket Heist: a real little job, in heist.js. It loads when its stage opens. ── */
+  D['pocket-heist'] = function (r) {
+    var asked = false, timer = setInterval(function () {
+      if (asked || !tileOf(r)._seenNow || !r.offsetWidth) return; asked = true; clearInterval(timer);
+      var s = document.createElement('script'); s.src = 'heist.js'; s.onload = function () { r._game = window.lafyHeist(r, function () { return onStage(r) && r.offsetWidth > 0; }); }; document.head.append(s);
+    }, 250);
   };
 
   /* ── كورتنا: three questions from صافرة. ── */
@@ -274,7 +236,7 @@
     function hidden() {
       card.textContent = ''; card.className = 'xob-card';
       card.append(h('span', 'xob-n', 'ITEM ' + (k + 1) + ' OF 3'), h('b', 'xob-q', '?'));
-      log.textContent = ''; acts.textContent = '';
+      log.textContent = k ? '' : 'Three mystery carmakers, $20 each. Reveal one, then outbid the bot or back out.'; acts.textContent = '';
       acts.append(btn('xob-b main', 'Reveal', reveal));
     }
     function reveal() {
@@ -334,7 +296,7 @@
       var t = [0, 1, 2].map(function (k) { return { n: s1 + k, f: f[0] }; })
         .concat([0, 1, 2].map(function (k) { return { n: s2 + k, f: f[1] }; }))
         .concat(shuffle([0, 1, 2, 3]).slice(0, 3).map(function (ff) { return { n: g, f: ff }; }));
-      rack = shuffle(t); sel = []; table.textContent = ''; bump(rackEl, 'deal'); msg.textContent = 'Tap tiles to pick a set.'; msg.className = 'xlm-msg'; paint();
+      rack = shuffle(t); sel = []; table.textContent = ''; bump(rackEl, 'deal'); msg.textContent = 'Tap 3 or more tiles that make a set, then Play set.'; msg.className = 'xlm-msg'; paint();
     }
     function paint() {
       rackEl.textContent = '';
@@ -410,7 +372,7 @@
     }
     inp.addEventListener('input', suggest);
     inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { var f = sug.querySelector('button'); if (f) f.click(); } });
-    function start() { shown = 1; guesses = []; done = false; box.hidden = false; msg.className = 'xft-msg'; msg.textContent = 'Each wrong guess shows the next club.'; paint(); }
+    function start() { shown = 1; guesses = []; done = false; box.hidden = false; msg.className = 'xft-msg'; msg.textContent = 'Which player had this career? Type a name. Each wrong guess shows the next club.'; paint(); }
     start();
   };
 
@@ -456,7 +418,7 @@
       if (q[4]) { var s = h('p', 'xjd-shahid'); s.append(h('span', null, q[4][0]), h('i', null, q[4][1])); out.append(s); }
       out.append(btn('xjd-next', 'الكلمة التالية', function () { p = (p + 1) % JD.length; start(); }));
     }
-    function start() { pick = []; done = false; keys.hidden = false; tools.hidden = false; out.textContent = ''; hint.textContent = ''; paint(); }
+    function start() { pick = []; done = false; keys.hidden = false; tools.hidden = false; out.textContent = ''; hint.textContent = 'اختر الحروف الثلاثة الأصلية بالترتيب.'; paint(); }
     start();
   };
 

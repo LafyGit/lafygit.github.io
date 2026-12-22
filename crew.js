@@ -252,7 +252,7 @@
       var d = ''; for (var i = 0; i < 5; i++) { var q = (-160 + i * 35) * Math.PI / 180; d += 'M' + n(47 + Math.cos(q) * r0) + ' ' + n(-20 + Math.sin(q) * r0) + 'L' + n(47 + Math.cos(q) * r1) + ' ' + n(-20 + Math.sin(q) * r1); } this.sparks.setAttribute('d', d); this.sparks.setAttribute('opacity', this.hit > .02 ? 1 : 0);
     } else {
       var sit = this.job === 'sit', c2 = t % 6, wave = this.cheer || this.excited || c2 < 2.200 || !dt, wv = Math.sin(t * (this.excited ? 15 : 10)) * 9, hop = this.excited ? Math.abs(Math.sin(t * 7)) * 4 : 0, hipY = sit ? 3 : L + 4;
-      p = { x: 0, hip: hipY + hop + Math.sin(t * 2.200) * .6, lean: Math.sin(t * 1.100) * 2.500 + (wave ? -4 : 0), squash: Math.sin(t * 2.200) * .012, look: look || (wave ? [.1, -.05] : [.6, .7]), happy: wave ? 1 : .3, elbow: -1, elbowB: 1,
+      p = { dangle: sit, x: 0, hip: hipY + hop + Math.sin(t * 2.200) * .6, lean: Math.sin(t * 1.100) * 2.500 + (wave ? -4 : 0), squash: Math.sin(t * 2.200) * .012, look: look || (wave ? [.1, -.05] : [.6, .7]), happy: wave ? 1 : .3, elbow: -1, elbowB: 1,
         feet: sit ? [[7 + Math.sin(t * 2.600) * 5, L + 6, -Math.sin(t * 2.600) * 16], [-7 + Math.sin(t * 2.600 + 2) * 5, L + 6, -Math.sin(t * 2.600 + 2) * 16]] : [[7, 0, 0], [-7, 0, 0]],
         hands: [wave ? [o.w + 13 + (dt ? wv : 3), -(hipY + o.h * .95)] : [o.w + 3, -(hipY - (sit ? 3 : -4))], [-o.w - 4, -(hipY - (sit ? 3 : -4))]] };
       if (wave) p.elbow = -1; m.pose(p, dt);

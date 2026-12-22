@@ -375,3 +375,4 @@ html.still .demo::before, html.still .demo::after, html.still .demo *::after { a
   .dev.full .xph-panel { font-size: 18px; gap: 14px; padding: 24px 6px 0; } .dev.full .xph-title { font-size: 32px; }
   .xph-text { min-height: 84px; gap: 6px; } .xph-b { font-size: 15px; padding: 13px 20px; }
 }
+.dev.full .xko-opts { gap: .65em; } .dev.full .xko-o { padding: .95em .9em !important; font-size: 1.05em; } .dev.full .xko-q { font-size: 1.2em; }

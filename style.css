@@ -790,3 +790,30 @@ html.js .apps > li.landing .big { visibility: hidden; }
 .picker { align-items: flex-start; } .picker .lbl { white-space: nowrap; }
 .more { align-items: center; }
 .dev.full.at-demo .track > img { pointer-events: none; }
+
+/* ── The names belt: drag it, throw it, tap a name. The crew walks on its tread. ── */
+.band { position: relative; border-top: 0; padding-top: 9px; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.band.held { cursor: grabbing; }
+.band::before { content: ""; position: absolute; inset: 0 0 auto; height: 9px; background: repeating-linear-gradient(90deg, transparent 0 3px, var(--ink) 3px 26px) var(--bt, 0px) 0 / 26px 100%; border-top: 2px solid var(--ink); }
+.band-track { transform: translate3d(var(--bx, 0px), 0, 0); will-change: transform; }
+.band .cell > * { pointer-events: none; }
+.band.held .cell > * { scale: 1; rotate: 0deg; }
+.rb-ko { display: block; width: 66cqw; height: auto; }
+/* ── Tidier edges: one corner radius, tinted cards, round buttons ── */
+.make .spec { border: 0; border-radius: 22px; }
+.make li:nth-child(1) .spec { background: #ecb698; } .make li:nth-child(2) .spec { background: #a9c9a8; } .make li:nth-child(3) .spec { background: #f3cd87; }
+.btn, .copy { border-radius: 999px; }
+.hire .lead { margin-top: 26px; }
+.floor .band { margin-inline: calc(var(--pad) * -1); }
+.crew { margin-bottom: 0; }
+/* Each stage title wears its own app's lettering. */
+#outbid .info h3 { font-family: "dm Archivo", "Alexandria", sans-serif; font-weight: 900; text-transform: uppercase; letter-spacing: -.045em; }
+#footies .info h3 { font-family: "dm Barlow", "Alexandria", sans-serif; font-weight: 800; font-style: italic; text-transform: uppercase; letter-spacing: 0; font-size: clamp(42px, 5.2vw, 72px); line-height: 1; }
+#lummiku .info h3 { font-family: "dm Baloo", "Alexandria", sans-serif; font-weight: 800; letter-spacing: -.01em; }
+#jadhr .info h3, #jadhr .info h3 bdi { font-family: "dm Cairo", "Alexandria", sans-serif; font-weight: 800; }
+#kriller .info h3 { font-family: "dm VT323", monospace; font-weight: 400; letter-spacing: .14em; font-size: clamp(46px, 5.6vw, 78px); line-height: 1; }
+#mishwar .info h3, #mishwar .info h3 bdi, #kooratna .info h3, #kooratna .info h3 bdi { font-family: "dm Lalezar", "Alexandria", sans-serif; font-weight: 400; }
+#mishwar .info h3, #kooratna .info h3 { font-size: clamp(42px, 5.2vw, 72px); line-height: 1.1; }
+#pocket-heist .info h3 { font-family: "dm Fraunces", Georgia, serif; font-style: italic; font-weight: 600; letter-spacing: -.02em; text-transform: lowercase; }
+@media (max-width: 640px) { .apps .info h3 { font-size: 30px !important; } }
+.sw-win { background: #fff; } .sa-row { left: 5cqw; right: 5cqw; padding: 4cqw; border-radius: 5cqw; background: #fff; }

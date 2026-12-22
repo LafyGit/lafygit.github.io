@@ -58,7 +58,7 @@
     this.legF = L(front, o.pants, 7); this.bF = boot(front);
     this.front = front;
     this.armF = null; var self = this;
-    this.arms = function (layer) { self.armF = L(layer, o.col, 5.600); self.gF = glove(layer); };
+    this.arms = function (layer, under) { self.armF = L(under || layer, under ? o.dark : o.col, 5.600); self.gF = glove(layer); };
   }
   function bend(ax, ay, bx, by, l, dir) { // the joint between two equal bones of length l
     var dx = bx - ax, dy = by - ay, d = Math.min(Math.hypot(dx, dy), l * 1.998) || .01, hgt = Math.sqrt(Math.max(0, l * l - d * d / 4));
@@ -70,12 +70,14 @@
   }
   function at(el, x, y, r, s) { el.setAttribute('transform', 'translate(' + n(x) + ' ' + n(y) + ')' + (r ? 'rotate(' + n(r) + ')' : '') + (s ? 'scale(' + s + ')' : '')); }
 
+  function lift(f) { var r = f[2] * Math.PI / 180, s = Math.sin(r); return -Math.max(0, 6.6 * s, -5 * s); }
+
   // p: x, hip (height of the hips), lean, squash, feet [[x,y,rot],[x,y,rot]], hands [[x,y],[x,y]] front then back
   Man.prototype.pose = function (p, dt) {
     var o = this.o, a = p.lean * Math.PI / 180, sy = 1 - (p.squash || 0), sx = 1 + (p.squash || 0) * .7, ca = Math.cos(a), sa = Math.sin(a), hx = p.x, hy = -p.hip;
     function out(x, y) { x *= sx; y *= sy; return [hx + x * ca - y * sa, hy + x * sa + y * ca]; }
     this.body.setAttribute('transform', 'translate(' + n(hx) + ' ' + n(hy) + ')rotate(' + n(p.lean) + ')scale(' + n(sx) + ' ' + n(sy) + ')');
-    var hF = out(3.500, -2.500), hB = out(-3.500, -2.500), f = p.feet, l = o.leg * .56;
+    var hF = out(3.500, -2.500), hB = out(-3.500, -2.500), f = p.feet, l = o.leg * .56; if (!p.dangle) f.forEach(function (q) { q[1] = Math.min(q[1], 0) + lift(q); });
     noodle(this.legF, hF[0], hF[1], f[0][0], f[0][1] - 6.500, l, -1); at(this.bF, f[0][0], f[0][1], f[0][2]);
     noodle(this.legB, hB[0], hB[1], f[1][0], f[1][1] - 6.500, l, -1); at(this.bB, f[1][0], f[1][1], f[1][2]);
     var sF = this.shF = out(o.w * .84, -o.h * .34), sB = this.shB = out(-o.w * .8, -o.h * .34), H = p.hands, al = o.h * .3 + 7;
@@ -91,10 +93,10 @@
     if (dt) { this.blink -= dt; if (this.blink < -.13) this.blink = rnd(1.600, 5); this.lx += (clamp(p.look[0], -1, 1) - this.lx) * Math.min(1, dt * 9); this.ly += (clamp(p.look[1], -1, 1) - this.ly) * Math.min(1, dt * 9); this.happy += ((p.happy || 0) - this.happy) * Math.min(1, dt * 8); }
     else { this.lx = p.look[0]; this.ly = p.look[1]; this.happy = p.happy || 0; }
     this.face.setAttribute('transform', 'translate(' + n(o.w * .16 + this.lx * 1.800) + ' ' + n(this.ly) + ')');
-    this.eyes.setAttribute('transform', 'translate(0 ' + n(this.eyY) + ')scale(1 ' + (this.blink < 0 ? .1 : 1) + ')');
+    this.eyes.setAttribute('transform', 'translate(0 ' + n(this.eyY) + ')scale(' + (p.shock ? 1.140 : 1) + ' ' + (p.shock ? 1.200 : this.blink < 0 ? .1 : 1) + ')');
     for (var i = 0; i < 2; i++) at(this.pup[i], this.lx * 1.700, this.ly * 2.200, 0);
     var my = -o.h * .6 + 9.500, s = 1.300 + this.happy * 2.200; this.mouth.setAttribute('d', 'M' + n(-2.400 - this.happy) + ' ' + n(my) + 'q' + n(3.300 + this.happy) + ' ' + n(s) + ' ' + n(6.600 + this.happy * 2) + ' 0');
-    this.brow.setAttribute('transform', 'translate(0 ' + n(-this.happy * 1.800) + ')');
+    this.brow.setAttribute('transform', 'translate(0 ' + n(-this.happy * 1.800 - (p.shock ? 3 : 0)) + ')');
   };
 
   // Walk cycle: a foot on the ground travels back exactly as fast as the body goes forward, so it never slides.
@@ -121,22 +123,28 @@
     if (kind === 'duo') {
       this.pole = S('path', { stroke: '#a8713f', 'stroke-width': 5, 'stroke-linecap': 'round', fill: 'none' }, back);
       this.hang = S('g', {}, back); this.rope = S('path', { d: 'M0 0L-12 9M0 0L12 9', stroke: '#6b452b', 'stroke-width': 2, fill: 'none', 'stroke-linecap': 'round' }, this.hang);
-      this.loads.push(icon(this.hang, loads[0], 33)); at(this.loads[0], 0, 23.5, 0); this.sw = { a: .12, v: 0 };
+      this.loads.push(icon(this.hang, loads[0], 31)); at(this.loads[0], 0, 21.5, 0); this.sw = { a: .12, v: 0 };
     } else if (kind === 'cart') {
       var c = this.cart = S('g', {}, g);
-      S('path', { d: 'M-25-13L-31-33q-1.500-5-7-5', stroke: '#c8412f', 'stroke-width': 4, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, c); S('rect', { x: -28, y: -15.500, width: 56, height: 5, rx: 2.500, fill: '#c8412f' }, c);
+      S('path', { d: 'M-25-13L-32-25q-2-4-7.500-4', stroke: '#c8412f', 'stroke-width': 4, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, c); S('rect', { x: -28, y: -15.500, width: 56, height: 5, rx: 2.500, fill: '#c8412f' }, c);
       this.wh = [-17, 17].map(function (x) { var w = S('g', {}, c); S('circle', { r: 6.500, fill: '#2b2b30' }, w); S('circle', { r: 2.600, fill: '#d9d4c8' }, w); S('path', { d: 'M0-5V5M-5 0H5', stroke: '#6d6d74', 'stroke-width': 1.200 }, w); w._x = x; return w; });
       this.loads.push(icon(c, loads[0], 34), icon(c, loads[1], 26)); this.sp.push(new Spring(120, 7), new Spring(90, 5), new Spring(70, 4));
     } else { this.loads.push(icon(g, loads[0], 36)); this.sp.push(new Spring(75, 4.500)); }
     this.ly = 0; this.lv = 0;
-    this.men.forEach(function (m) { m.arms(S('g', {}, g)); });
+    this.men.forEach(function (m) { m.arms(S('g', {}, g), kind === 'solo' ? m.legB.parentNode : null); });
+    this.sway = new Spring(70, 9); this.B = 0; this.rx = 0; this.De = this.D;
     g.addEventListener('click', function () { me.hop(); });
   }
   Group.prototype.hop = function () { if (this.jy < 0) return; this.jv = -165; this.lv = -250; this.rest = Math.max(this.rest, 1.300); this.cheer = 1.600; if (this.sw) this.sw.v += 5; this.sp.forEach(function (s) { s.v += 160; }); };
   Group.prototype.step = function (dt, target) {
     this.t += dt; this.wait -= dt; if (this.cheer) this.cheer = Math.max(0, this.cheer - dt);
-    if (this.rest > 0) { this.rest -= dt; target = 0; if (this.rest <= 0) this.wait = rnd(7, 14); } else if (this.wait < 0) this.rest = rnd(1.400, 2.600);
-    var v0 = this.v; this.v += clamp(target - this.v, -95 * dt, 60 * dt); this.a = dt ? (this.v - v0) / dt : 0; this.x += this.v * dt; this.ph += this.v * dt / this.D;
+    // They stand on the names belt. v is their speed over the belt, so the belt carries them, and they walk, trot or run to hold their pace.
+    var B = this.sc.belt || 0, aB = dt ? clamp((B - this.B) / dt, -900, 900) : 0, v0 = this.v, want = target - B; this.B = B;
+    if (Math.abs(B) > 130) this.rest = 0;
+    if (this.rest > 0) { this.rest -= dt; want = 0; if (this.rest <= 0) this.wait = rnd(7, 14); } else if (this.wait < 0) this.rest = rnd(1.400, 2.600);
+    this.v += clamp(clamp(want, -70, 135) - this.v, -190 * dt, 170 * dt); this.a = dt ? (this.v - v0) / dt + aB * .6 : 0;
+    this.x += (this.v + B) * dt; this.rx += this.v * dt; this.run = clamp((Math.abs(this.v) - 60) / 75, 0, 1); this.De = this.D * (1 + this.run * .75); this.ph += this.v * dt / this.De;
+    this.sway.go(-aB * .75, dt); this.shock = Math.max(0, (this.shock || 0) - dt); if (Math.abs(aB) > 850 && Math.abs(B) > 330 && !this.shock) { this.shock = .9; this.jv = -95; this.lv = -120; }
     if (this.jv || this.jy < 0) { this.jv += 620 * dt; this.jy += this.jv * dt; if (this.jy >= 0) { this.jy = 0; this.jv = 0; this.land = .22; } }
     if (this.land) this.land = Math.max(0, this.land - dt);
     if (this.lv || this.ly < 0) { this.lv += 760 * dt; this.ly += this.lv * dt; if (this.ly >= 0) { this.ly = 0; this.lv = this.lv > 110 ? -this.lv * .32 : 0; } }
@@ -150,14 +158,15 @@
     return [.75, Math.sin(this.t * .7) * .2];
   };
   Group.prototype.draw = function (dt) {
-    var me = this, w = clamp(this.v / 14, 0, 1), sq = this.land ? Math.sin(this.land / .22 * Math.PI) * .16 : this.jy < 0 ? -.05 : 0, tops = [];
+    var me = this, w = clamp(Math.abs(this.v) / 14, 0, 1), sq = this.land ? Math.sin(this.land / .22 * Math.PI) * .16 : this.jy < 0 ? -.05 : 0, tops = [];
     this.g.setAttribute('transform', 'translate(' + n(this.x) + ' 0)');
     function walk(m, i, ox, lean) {
-      var o = m.o, ph = me.ph + i * .23, D = me.D * (o.leg / 17 * .35 + .65), a = step(ph * me.D / D, D, 6.500), b = step(ph * me.D / D + .5, D, 6.500), bob = 1.500 * Math.cos(2 * TAU * (ph * me.D / D - .3)) * w;
+      var run = me.run || 0, o = m.o, ph = me.ph + i * .23, q = o.leg / 17 * .35 + .65, D = me.De * q, up = 6.500 + run * 5, a = step(ph / q, D, up), b = step(ph / q + .5, D, up), bob = (1.500 + run * 1.500) * Math.cos(2 * TAU * (ph / q - .3)) * w;
+      lean += run * 9 * (me.v < 0 ? -1 : 1) + clamp(me.sway.x, -20, 20);
       var tuck = me.jy < 0 ? me.jy * .82 : 0, breathe = Math.sin(me.t * 2.600 + i) * .5 * (1 - w);
       var F = [[ox + lerp(5.500, a[0], w), lerp(0, a[1], w) + tuck, lerp(0, a[2], w) + (me.jy < 0 ? 18 : 0)], [ox + lerp(-5.500, b[0], w), lerp(0, b[1], w) + tuck, lerp(0, b[2], w) + (me.jy < 0 ? 18 : 0)]];
       var hip = o.leg + 4 + bob + breathe - me.jy - sq * 22;
-      return { x: ox, hip: hip, lean: lean + Math.sin(ph * me.D / D * TAU) * 1.200 * w, squash: sq + bob * -.006, feet: F, look: me.look(m, ox), happy: me.cheer || me.rest > 0 ? 1 : .15, top: hip + o.h };
+      return { x: ox, hip: hip, lean: lean + Math.sin(ph / q * TAU) * 1.200 * w, squash: sq + bob * -.006, feet: F, look: me.look(m, ox), happy: me.cheer || me.rest > 0 ? 1 : .15, shock: me.shock > 0 ? 1 : 0, top: hip + o.h };
     }
     this.men.forEach(function (m, i) { var ox = me.kind === 'duo' ? (i ? 88 : 0) : 0; me.sh[i].setAttribute('cx', ox); me.sh[i].setAttribute('rx', n(m.o.w * (1 + me.jy * .008))); });
     var p, q, m = this.men[0];
@@ -168,15 +177,15 @@
       p.hands = [-1, 1].map(function (d) { d = -d; return [2 + d * 15 * c - 14 * s, (grab ? -(p.top + 16) : y + d * 15 * s + 15 * c)]; }); p.elbow = -1; p.elbowB = 1;
       at(this.loads[0], 2, y, tip + (grab ? this.ly * 1.200 : 0)); m.pose(p, dt);
     } else if (this.kind === 'cart') {
-      p = walk(m, 0, 0, 9 * w + 1); var cx = 58, bump = (Math.sin(this.x * .19) > .93 ? 1.500 : 0) * w; at(this.cart, cx, -bump + Math.min(0, this.jy * .25), this.jy * .12);
-      p.hands = [[cx - 38, -38 + Math.min(0, this.jy * .3)], [cx - 34, -35 + Math.min(0, this.jy * .3)]]; p.elbow = 1; p.elbowB = 1;
-      this.wh.forEach(function (wl) { at(wl, wl._x, -6.500, me.x / 6.500 * 180 / Math.PI % 360); });
+      p = walk(m, 0, 0, 9 * w + 1); var cx = 65, bump = (Math.sin(this.rx * .19) > .93 ? 1.500 : 0) * w; at(this.cart, cx, -bump + Math.min(0, this.jy * .25), this.jy * .12);
+      p.hands = [[cx - 40, -29 + Math.min(0, this.jy * .3)], [cx - 36, -27.500 + Math.min(0, this.jy * .3)]]; p.elbow = 1; p.elbowB = 1;
+      this.wh.forEach(function (wl) { at(wl, wl._x, -6.500, me.rx / 6.500 * 180 / Math.PI % 360); });
       var t1 = this.sp[0].go(-this.a * .35 + bump * 60, dt || 0), t2 = this.sp[1].go(-this.a * .7 + bump * 110, dt || 0);
       at(this.loads[0], 0 + t1 * .25, -33 + this.ly * .45, t1); at(this.loads[1], -3 + t1 * .6 + t2 * .5, -63.500 + this.ly, t1 + t2); m.pose(p, dt);
     } else {
-      var A = walk(m, 0, 0, 2 * w), B = walk(this.men[1], 1, 88, 2 * w), ya = -(A.hip + m.o.h * .52), yb = -(B.hip + this.men[1].o.h * .52);
+      var A = walk(m, 0, 0, 2 * w), B = walk(this.men[1], 1, 88, 2 * w), ya = -(A.hip + m.o.h * .44), yb = -(B.hip + this.men[1].o.h * .45);
       A.hands = [[23, ya + 1], [-20, -(A.hip - 1)]]; B.hands = [[88 + 23, yb + 2], [88 - 21, yb + 2]]; A.elbow = B.elbow = 1; B.elbowB = -1;
-      if (dt) { this.sw.v += (-(400 / 34) * Math.sin(this.sw.a) * 2.300 - this.sw.v * .55 - this.a / 34 * 1.300 + Math.cos(this.ph * TAU * 2) * 1.500 * w) * dt; this.sw.a += this.sw.v * dt; }
+      if (dt) { this.sw.v += (-(400 / 34) * Math.sin(this.sw.a) * 2.300 - this.sw.v * .55 - this.a / 34 * 1.300 + Math.cos(this.ph * TAU * 2) * 1.500 * w) * dt; this.sw.a = clamp(this.sw.a + this.sw.v * dt, -1.150, 1.150); }
       var mx = 45, mv = (ya + yb) / 2 + 2.500 + Math.abs(this.sw.v) * .3; // the pole gives a little under the weight
       this.pole.setAttribute('d', 'M-14 ' + n(ya - 1.500) + 'Q' + mx + ' ' + n(mv + 5) + ' 116 ' + n(yb - 1.500)); at(this.hang, mx, mv + .5, this.sw.a * 57.300); m.pose(A, dt); this.men[1].pose(B, dt);
     }
@@ -201,13 +210,15 @@
   }
   Floor.prototype.size = function () { this.W = this.el.clientWidth || 1200; this.k = this.W < 640 ? .92 : 1.280; this.rtl = root.dir === 'rtl'; this.svg.setAttribute('width', this.W); this.stage.setAttribute('transform', this.rtl ? 'translate(' + this.W + ' ' + this.H + ')scale(' + -this.k + ' ' + this.k + ')' : 'translate(0 ' + this.H + ')scale(' + this.k + ')'); var f = this.rtl ? 'scale(-1 1)' : ''; (this.gr || []).forEach(function (g) { g.loads.forEach(function (l) { l._im.setAttribute('transform', f); }); }); };
   Floor.prototype.draw = function (dt) {
-    var me = this, G = this.gr, span = this.W / this.k; this.box = this.el.getBoundingClientRect(); if (this.box.width) this.box = { left: this.box.left, bottom: this.box.bottom };
+    var me = this, G = this.gr, span = this.W / this.k; this.belt = dt && window.lafyBelt ? clamp(window.lafyBelt.v, -1500, 1500) / this.k * (this.rtl ? -1 : 1) : 0; this.box = this.el.getBoundingClientRect(); if (this.box.width) this.box = { left: this.box.left, bottom: this.box.bottom };
     if (!this._f) { this._f = 1; this.size(); }
     G.forEach(function (g, i) {
       if (!dt) { g.v = STILL ? 0 : g.vmax; g.draw(0); return; }
       var ahead = null, k; for (k = 0; k < G.length; k++) if (G[k] !== g && G[k].x > g.x && (!ahead || G[k].x < ahead.x)) ahead = G[k];
       var room = ahead ? ahead.x - g.x - g.len - 34 : 1e4; g.step(dt, clamp(room * .8, 0, g.vmax)); // nobody walks into the one in front
-      if (g.x > span + 60) { var min = 0; G.forEach(function (o) { if (o !== g) min = Math.min(min, o.x); }); g.x = Math.min(-g.len - 40, min - g.len - 60); g.loads.forEach(function (l) { l._set(me.take()); }); }
+      var vw = g.v + me.belt;
+      if (vw < 0 && g.x + g.len < -190) { var mx = span; G.forEach(function (o) { if (o !== g) mx = Math.max(mx, o.x + o.len); }); g.x = mx + 50; } // swept off one end, back on at the other
+      if (vw > 0 && g.x > span + 60) { var min = 0; G.forEach(function (o) { if (o !== g) min = Math.min(min, o.x); }); g.x = Math.min(-g.len - 40, min - g.len - 60); g.loads.forEach(function (l) { l._set(me.take()); }); }
     });
   };
 

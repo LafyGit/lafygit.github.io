@@ -733,7 +733,6 @@ html[lang="ar"] .info h3, .info h3 [lang="ar"] { letter-spacing: 0; }
 
 /* ── The crew (drawn by crew.js) ── */
 .floor { position: relative; }
-.floor .band { margin-top: clamp(124px, 12.5vw, 176px); }
 .crew { position: absolute; inset-inline: calc(var(--pad) * -1); bottom: 100%; height: 150px; margin-bottom: -1px; overflow-x: clip; overflow-y: visible; direction: ltr; pointer-events: none; }
 .crew .cw-g { pointer-events: auto; cursor: pointer; }
 .cw { display: inline-block; line-height: 0; direction: ltr; cursor: pointer; }
@@ -791,29 +790,18 @@ html.js .apps > li.landing .big { visibility: hidden; }
 .more { align-items: center; }
 .dev.full.at-demo .track > img { pointer-events: none; }
 
-/* ── The names belt: drag it, throw it, tap a name. The crew walks on its tread. ── */
-.band { position: relative; border-top: 0; padding-top: 9px; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
-.band.held { cursor: grabbing; }
-.band::before { content: ""; position: absolute; inset: 0 0 auto; height: 9px; background: repeating-linear-gradient(90deg, transparent 0 3px, var(--ink) 3px 26px) var(--bt, 0px) 0 / 26px 100%; border-top: 2px solid var(--ink); }
-.band-track { transform: translate3d(var(--bx, 0px), 0, 0); will-change: transform; }
+/* ── The hero scene: real-time 3D, with a still picture until it is ready ── */
+.intro { grid-template-columns: minmax(0, 1fr) minmax(0, .98fr); align-items: center; gap: 24px 0; padding-top: clamp(12px, 2vw, 32px); }
+.intro-text { position: relative; z-index: 1; pointer-events: none; } .intro-text .dot { pointer-events: auto; }
+.scene { position: relative; aspect-ratio: 1; margin-inline: -48px -28px; }
+.scene img, .scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.scene canvas { opacity: 0; transition: opacity .5s; cursor: grab; touch-action: pan-y; } .scene canvas:active { cursor: grabbing; }
+.scene.ready canvas { opacity: 1; } .scene.ready img { opacity: 0; transition: opacity .3s .2s; }
+@media (max-width: 1100px) { .intro { grid-template-columns: minmax(0, 1fr); } .scene { width: min(100%, 600px); margin: -8px auto 0; } }
+/* The strip can be dragged. */
+.band { margin-top: clamp(28px, 4vw, 56px); cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; } .band.held { cursor: grabbing; }
 .band .cell > * { pointer-events: none; }
-.band.held .cell > * { scale: 1; rotate: 0deg; }
 .rb-ko { display: block; width: 66cqw; height: auto; }
-/* ── Tidier edges: one corner radius, tinted cards, round buttons ── */
-.make .spec { border: 0; border-radius: 22px; }
-.make li:nth-child(1) .spec { background: #ecb698; } .make li:nth-child(2) .spec { background: #a9c9a8; } .make li:nth-child(3) .spec { background: #f3cd87; }
-.btn, .copy { border-radius: 999px; }
-.hire .lead { margin-top: 26px; }
-.floor .band { margin-inline: calc(var(--pad) * -1); }
-.crew { margin-bottom: 0; }
-/* Each stage title wears its own app's lettering. */
-#outbid .info h3 { font-family: "dm Archivo", "Alexandria", sans-serif; font-weight: 900; text-transform: uppercase; letter-spacing: -.045em; }
-#footies .info h3 { font-family: "dm Barlow", "Alexandria", sans-serif; font-weight: 800; font-style: italic; text-transform: uppercase; letter-spacing: 0; font-size: clamp(42px, 5.2vw, 72px); line-height: 1; }
-#lummiku .info h3 { font-family: "dm Baloo", "Alexandria", sans-serif; font-weight: 800; letter-spacing: -.01em; }
-#jadhr .info h3, #jadhr .info h3 bdi { font-family: "dm Cairo", "Alexandria", sans-serif; font-weight: 800; }
-#kriller .info h3 { font-family: "dm VT323", monospace; font-weight: 400; letter-spacing: .14em; font-size: clamp(46px, 5.6vw, 78px); line-height: 1; }
-#mishwar .info h3, #mishwar .info h3 bdi, #kooratna .info h3, #kooratna .info h3 bdi { font-family: "dm Lalezar", "Alexandria", sans-serif; font-weight: 400; }
-#mishwar .info h3, #kooratna .info h3 { font-size: clamp(42px, 5.2vw, 72px); line-height: 1.1; }
-#pocket-heist .info h3 { font-family: "dm Fraunces", Georgia, serif; font-style: italic; font-weight: 600; letter-spacing: -.02em; text-transform: lowercase; }
-@media (max-width: 640px) { .apps .info h3 { font-size: 30px !important; } }
-.sw-win { background: #fff; } .sa-row { left: 5cqw; right: 5cqw; padding: 4cqw; border-radius: 5cqw; background: #fff; }
+.rb-jd i { font-style: normal; }
+@media (min-width: 1101px) { h1 { font-size: clamp(56px, 9.2vw, 136px); } html[lang="ar"] h1 { font-size: clamp(54px, 8.2vw, 120px); } }
+.scene canvas, .scene img { -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 5%, #000 88%, transparent); }

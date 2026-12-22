@@ -158,43 +158,34 @@
 
 
   // Motion. With reduced motion every tile keeps its finished frame and nothing below runs.
-  // The names strip is a belt: it drifts, scrolls, and can be dragged, thrown or tapped. The crew stands on it (crew.js reads lafyBelt).
-  var track = document.querySelector('.band-track'), run = document.querySelector('.band-run'), band = document.querySelector('.band'), belt = window.lafyBelt = { v: 0 }, pos = 0, fling = 0, held = null, still0 = root.classList.contains('still');
-  function paintBelt() {
-    var w = run.offsetWidth; if (!w) return;
-    track.style.setProperty('--bx', (((pos % w) - w) % w).toFixed(1) + 'px');
-    band.style.setProperty('--bt', (pos % 26).toFixed(1) + 'px');
-  }
+  // The names strip runs by itself and with the scroll. It can also be dragged, thrown, or tapped to open an app.
+  var band = document.querySelector('.band'), track = document.querySelector('.band-track'), run = document.querySelector('.band-run'), drift = 0, fling = 0, grab = null;
+  function place(y) { var w = run.offsetWidth; if (w) track.style.setProperty('--bx', (-(((y * .55 + drift) % w + w) % w)).toFixed(1) + 'px'); }
   if (band) {
     band.addEventListener('pointerdown', function (e) {
       if (e.button) return;
-      held = { id: e.pointerId, x: e.clientX, seen: e.clientX, from: e.clientX, v: 0, cell: e.target.closest('.cell') }; fling = 0;
+      grab = { id: e.pointerId, x: e.clientX, seen: e.clientX, from: e.clientX, v: 0, cell: e.target.closest('.cell') }; fling = 0;
       band.setPointerCapture(e.pointerId); band.classList.add('held');
     });
     band.addEventListener('pointermove', function (e) {
-      if (!held || e.pointerId !== held.id) return;
-      held.x = e.clientX; if (Math.abs(held.x - held.from) > 6) held.moved = true;
-      if (still0) { pos += held.x - held.seen; held.seen = held.x; paintBelt(); }
+      if (!grab || e.pointerId !== grab.id) return;
+      drift -= e.clientX - grab.x; grab.x = e.clientX; if (Math.abs(grab.x - grab.from) > 6) grab.moved = true; place(scrollY);
     });
     var drop = function (e) {
-      if (!held || e.pointerId !== held.id) return;
-      var h = held; held = null; band.classList.remove('held'); fling = Math.max(-2600, Math.min(2600, h.v));
-      if (e.type === 'pointerup' && !h.moved && h.cell) stage(h.cell.getAttribute('data-app'), true);
+      if (!grab || e.pointerId !== grab.id) return;
+      var g = grab; grab = null; band.classList.remove('held'); fling = Math.max(-2600, Math.min(2600, g.v));
+      if (e.type === 'pointerup' && !g.moved && g.cell) stage(g.cell.getAttribute('data-app'), true);
     };
-    band.addEventListener('pointerup', drop); band.addEventListener('pointercancel', drop);
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (n) { band.addEventListener(n, drop); });
     band.addEventListener('dragstart', function (e) { e.preventDefault(); });
-    band.addEventListener('wheel', function (e) {
-      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
-      e.preventDefault(); if (still0) { pos -= e.deltaX; paintBelt(); } else fling = Math.max(-2600, Math.min(2600, fling - e.deltaX * 5));
-    }, { passive: false });
   }
 
   if (root.classList.contains('still') || !('IntersectionObserver' in window)) return;
 
   // The full stop: it walks through the nine apps' colours, and takes the colour of any icon you point at.
   var dots = [].slice.call(document.querySelectorAll('.dot'));
-  var icons = [].slice.call(document.querySelectorAll('.icons a[data-dot]'));
-  var colours = icons.map(function (a) { return a.getAttribute('data-dot'); });
+  var icons = [].slice.call(document.querySelectorAll('.picker button[data-app]'));
+  var colours = icons.map(function (a) { return a.style.getPropertyValue('--c').trim(); });
   var di = colours.indexOf(getComputedStyle(root).getPropertyValue('--dot').trim()), held = false;
   function setDot(c) {
     root.style.setProperty('--dot', c);
@@ -250,43 +241,25 @@
   });
 
 
-  // Jumping to an app from the top rings its tile and replays its intro.
-  icons.forEach(function (a) {
-    a.addEventListener('click', function () {
-      var li = document.querySelector(a.getAttribute('href'));
-      if (!li) return;
-      setTimeout(function () {
-        li.classList.remove('ping'); void li.offsetWidth; li.classList.add('ping');
-        var t = li.querySelector('.tile'); if (t && t._loop) { replay(t); restart(t); }
-      }, 550);
-    });
-  });
-
   // Scroll: progress bar, the hero's icons scattering, and the wordmark band.
   var intro = document.querySelector('.intro');
-  icons.forEach(function (a, i) {
-    var col = i % 3 - 1, row = Math.floor(i / 3) - 1;
-    a.style.setProperty('--px', (col * 48 + (i % 2 ? 16 : -12)).toFixed(0));
-    a.style.setProperty('--py', (row * 34 + 30 + i * 5).toFixed(0));
-    a.style.setProperty('--pr', ((i % 2 ? 1 : -1) * (8 + i * 2)).toFixed(0));
-  });
-  var lastY = scrollY, lastT = performance.now(), bandOn = false;
+  var lastY = scrollY, skew = 0, lastT = performance.now(), bandOn = false;
   function frame(t) {
     var y = scrollY, dt = Math.min(64, t - lastT); lastT = t;
     var max = document.documentElement.scrollHeight - innerHeight;
     root.style.setProperty('--sp', max > 0 ? (y / max).toFixed(4) : 0);
     if (intro) intro.style.setProperty('--hp', Math.min(1, Math.max(0, y / (intro.offsetHeight + intro.offsetTop))).toFixed(3));
     var v = y - lastY; lastY = y;
-    if (bandOn && run && dt) {
-      var way = root.dir === 'rtl' ? 1 : -1, move = 0;
-      if (held) { move = held.x - held.seen; held.seen = held.x; held.v += (move / dt * 1000 - held.v) * Math.min(1, dt / 45); }
-      else { fling *= Math.exp(-dt / 620); if (Math.abs(fling) < 3) fling = 0; move = fling * dt / 1000 + way * (dt * .025 + v * .2); }
-      pos += move; belt.v += (move / dt * 1000 - belt.v) * Math.min(1, dt / 50);
-      paintBelt();
+    skew += (Math.max(-9, Math.min(9, v * .35)) - skew) * .18;
+    if (bandOn && run) {
+      if (!grab) { drift += dt * .045 - fling * dt / 1000; fling *= Math.exp(-dt / 650); }
+      else { grab.v += ((grab.x - grab.seen) / dt * 1000 - grab.v) * Math.min(1, dt / 45); grab.seen = grab.x; }
+      place(y);
+      track.style.setProperty('--bs', (-skew).toFixed(2) + 'deg');
     }
     requestAnimationFrame(frame);
   }
-  if (!still0) requestAnimationFrame(frame);
+  requestAnimationFrame(frame);
   if (track) new IntersectionObserver(function (e) { bandOn = e[0].isIntersecting; }).observe(track);
 
   // Pointer: the follower dot, the light on the tiles, a magnetic WhatsApp button.

@@ -12,6 +12,9 @@
     var l = root.lang === 'ar' ? 'ar' : 'en';
     document.title = TITLE[l];
     document.querySelector('meta[name="description"]').setAttribute('content', ABOUT[l]);
+    [].forEach.call(document.querySelectorAll('[data-ar]'), function (e) { // labels only a screen reader says
+      var k = e.tagName === 'IMG' ? 'alt' : 'aria-label'; e._en = e._en || e.getAttribute(k); e.setAttribute(k, l === 'ar' ? e.getAttribute('data-ar') : e._en);
+    });
     [].forEach.call(document.querySelectorAll('[data-wa]'), function (a) { a.href = 'https://wa.me/966508038999?text=' + encodeURIComponent(HELLO[l]); });
   }
   speak();

@@ -644,7 +644,7 @@ html { overflow-x: clip; }
   font: 800 4.6cqw/1.2 "Alexandria", sans-serif; letter-spacing: -.01em; text-wrap: balance;
   transition: opacity .35s, translate .55s var(--out);
 }
-.dev .caps b[lang="ar"] { line-height: 1.5; letter-spacing: 0; }
+html[lang="ar"] .dev .caps b { line-height: 1.5; letter-spacing: 0; }
 .dev .caps b.on { opacity: 1; translate: 0 -50%; }
 .dev .ctl { flex: none; display: flex; align-items: center; gap: 2cqw; }
 .dev .ctl button {

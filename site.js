@@ -3,10 +3,15 @@
   'use strict';
   var root = document.documentElement;
 
+  // Each language has its own title and description for the browser tab and for sharing.
+  var TITLE = { en: 'Lafy AlMutlaq | Websites, stores and iPhone apps', ar: 'لافي المطلق | مواقع ومتاجر وتطبيقات iPhone' };
+  var ABOUT = { en: 'I design and build websites, online stores and iPhone apps that look like your business, not like a template. Nine apps on the App Store. Message me on WhatsApp.', ar: 'أصمم وأبني مواقع ومتاجر وتطبيقات iPhone تشبه شغلك أنت، مو قوالب جاهزة. لي تسعة تطبيقات على App Store. كلمني على واتساب.' };
   // The WhatsApp buttons open with a first message already written, in the language on screen.
   var HELLO = { en: 'Hi Lafy, I saw your portfolio and I have a project in mind.', ar: 'هلا لافي، شفت أعمالك وعندي مشروع.' };
   function speak() {
     var l = root.lang === 'ar' ? 'ar' : 'en';
+    document.title = TITLE[l];
+    document.querySelector('meta[name="description"]').setAttribute('content', ABOUT[l]);
     [].forEach.call(document.querySelectorAll('[data-wa]'), function (a) { a.href = 'https://wa.me/966508038999?text=' + encodeURIComponent(HELLO[l]); });
   }
   speak();

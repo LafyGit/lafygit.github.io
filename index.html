@@ -3,13 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Lafy AlMutlaq | لافي المطلق</title>
-<meta name="description" content="Lafy AlMutlaq designs and builds websites and iPhone apps in Arabic and English, from Saudi Arabia. Nine apps on the App Store: KRILLER, Sudoku Squads, مشوار العمر, Pocket Heist, كورتنا, Outbid, Lummiku, Footies and جذر.">
-<meta property="og:title" content="Lafy AlMutlaq | لافي المطلق">
-<meta property="og:description" content="Websites and apps, in Arabic and English, from Saudi Arabia. Nine apps on the App Store.">
+<title>Lafy AlMutlaq | Websites, stores and iPhone apps</title>
+<meta name="description" content="I design and build websites, online stores and iPhone apps that look like your business, not like a template. Nine apps on the App Store. Message me on WhatsApp.">
+<meta property="og:title" content="Lafy AlMutlaq | Websites, stores and iPhone apps">
+<meta property="og:description" content="I design and build websites, online stores and iPhone apps that look like your business, not like a template. Nine apps on the App Store. Message me on WhatsApp.">
 <meta property="og:type" content="website">
+<meta property="og:locale" content="en_GB">
 <meta property="og:url" content="https://lafygit.github.io/">
 <meta property="og:image" content="https://lafygit.github.io/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#ecdcc2">
 <link rel="icon" href="assets/apps/icon-jadhr.webp">
@@ -42,6 +45,7 @@
   if (q === 'ar' || q === 'en') lang = q;
   var r = document.documentElement;
   r.lang = lang; r.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  if (lang === 'ar') document.title = 'لافي المطلق | مواقع ومتاجر وتطبيقات iPhone';
   r.classList.add('js');
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) r.classList.add('still');
 })();

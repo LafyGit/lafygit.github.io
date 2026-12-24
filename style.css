@@ -847,3 +847,44 @@ h2, h3, .lead { text-wrap: balance; } .who, .line, .foot p, .pitch, .more p { te
 main { overflow-x: clip; } main p { text-wrap: pretty; }
 @media (max-width: 640px) { .dock .app :is(span, b, small) { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.25; } }
 .spec :is(.sp-brand, .cell), .sp-brand { direction: ltr; text-align: left; } .dock .app .lbl { text-align: center; }
+
+/* ── Hero: how to start, straight away ── */
+.cta { display: flex; flex-wrap: wrap; gap: 12px; margin: clamp(24px, 2.6vw, 34px) 0 0; pointer-events: auto; }
+.cta .btn { margin-top: 0; }
+.btn.plain { padding: 15px 24px; border: 2px solid var(--ink); background: none; color: var(--ink); }
+.btn.plain:hover { background: var(--ink); color: #fff; }
+.intro .note { max-width: 32em; margin-top: 16px; color: var(--ink); }
+.proof .swap, .proof a { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.proof .swap:hover, .proof a:hover { text-decoration-thickness: 2px; }
+.apps .line b { display: block; margin-top: 8px; font-weight: 700; }
+a.addr { text-decoration-thickness: 1px; text-underline-offset: 4px; }
+
+/* ── How it works: the crew stands on the line, one step each ── */
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); --s: .92; }
+.steps li { position: relative; display: grid; grid-template-rows: calc(204px * var(--s)) auto 1fr; padding-inline-end: clamp(18px, 2.4vw, 34px); }
+.steps img { display: block; align-self: end; width: auto; height: calc(var(--h) * var(--s) * 1px); margin: 0 0 -5px; margin-inline-start: 44px; }
+.steps li::before { content: ""; position: absolute; inset-inline: 0; top: calc(204px * var(--s)); height: 2px; background: var(--ink); z-index: -1; }
+.steps li::after { content: ""; position: absolute; inset-inline-start: 0; top: calc(204px * var(--s) - 6px); width: 14px; height: 14px; border-radius: 50%; background: var(--c); }
+.steps h3 { margin: 26px 0 0; font-weight: 600; font-size: 19px; line-height: 1.3; }
+.steps .line { margin: 6px 0 0; }
+html.js:not(.still) .steps:not(.live) :is(img, h3, p) { opacity: 0; }
+html.js:not(.still) .steps.live img { animation: stepUp .7s cubic-bezier(.2, 1.3, .4, 1) calc(var(--i) * 120ms) backwards; transform-origin: 50% 100%; }
+html.js:not(.still) .steps.live :is(h3, p) { animation: stepIn .6s var(--out) calc(var(--i) * 120ms + 90ms) backwards; }
+@keyframes stepUp { from { opacity: 0; transform: translateY(26px) scale(.6); } }
+@keyframes stepIn { from { opacity: 0; transform: translateY(14px); } }
+@media (hover: hover) and (pointer: fine) { .steps img { transition: translate .35s cubic-bezier(.3, 1.6, .5, 1); } .steps li:hover img { translate: 0 -10px; } }
+@media (max-width: 1100px) { .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 44px; } }
+@media (max-width: 640px) {
+  .steps { grid-template-columns: minmax(0, 1fr); row-gap: 0; --s: .62; }
+  .steps li { grid-template: auto 1fr / minmax(0, 1fr) 92px; column-gap: 14px; min-height: 132px; padding: 22px 0 0; }
+  .steps img { grid-area: 1 / 2 / 3 / 3; margin: 0; justify-self: center; }
+  .steps h3 { grid-area: 1 / 1; margin: 0; } .steps .line { grid-area: 2 / 1; padding-bottom: 24px; }
+  .steps li::before { top: auto; bottom: 0; } .steps li::after { top: auto; bottom: -6px; }
+  .cta .btn { flex: 1 1 100%; padding-block: 16px; } .cta .btn.plain { padding-block: 14px; }
+}
+.dock .app .lbl { white-space: normal; overflow: visible; line-height: 1.25; }
+.top .talk { padding: 8px 0; }
+/* Keyboard focus shows on every stage colour: a ring in the stage's text colour, with a gap in its background colour. */
+.apps > li.on .info :focus-visible, .apps > li.on .tile :focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; box-shadow: 0 0 0 3px var(--bg); }
+/* The lines that explain the work and the steps stay easy to read over the painted background. */
+.make .line, .steps .line, .pitch .note { color: color-mix(in srgb, var(--ink) 78%, transparent); }

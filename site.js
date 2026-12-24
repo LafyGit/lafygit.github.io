@@ -3,18 +3,29 @@
   'use strict';
   var root = document.documentElement;
 
-  // Language: English or Arabic, remembered on this device.
-  var lang = document.getElementById('lang');
-  if (lang) lang.addEventListener('click', function () {
-    var next = root.lang === 'ar' ? 'en' : 'ar';
-    root.lang = next;
-    root.dir = next === 'ar' ? 'rtl' : 'ltr';
-    try { localStorage.setItem('lang', next); } catch (e) {}
-    if (/[?&]lang=/.test(location.search)) {
-      var u = new URL(location.href);
-      u.searchParams.set('lang', next);
-      history.replaceState(null, '', u);
-    }
+  // The WhatsApp buttons open with a first message already written, in the language on screen.
+  var HELLO = { en: 'Hi Lafy, I saw your portfolio and I have a project in mind.', ar: 'هلا لافي، شفت أعمالك وعندي مشروع.' };
+  function speak() {
+    var l = root.lang === 'ar' ? 'ar' : 'en';
+    [].forEach.call(document.querySelectorAll('[data-wa]'), function (a) { a.href = 'https://wa.me/966508038999?text=' + encodeURIComponent(HELLO[l]); });
+  }
+  speak();
+
+  // Language: English or Arabic, remembered on this device. The button up top and the one under Websites both switch it.
+  [].forEach.call(document.querySelectorAll('.lang, .swap'), function (b) {
+    b.addEventListener('click', function () {
+      var next = root.lang === 'ar' ? 'en' : 'ar', y = b.getBoundingClientRect().top;
+      root.lang = next;
+      root.dir = next === 'ar' ? 'rtl' : 'ltr';
+      speak();
+      scrollBy({ top: b.getBoundingClientRect().top - y, behavior: 'instant' }); // what you tapped stays under your finger
+      try { localStorage.setItem('lang', next); } catch (e) {}
+      if (/[?&]lang=/.test(location.search)) {
+        var u = new URL(location.href);
+        u.searchParams.set('lang', next);
+        history.replaceState(null, '', u);
+      }
+    });
   });
 
   // Copy the email address, with a fallback for browsers without the clipboard API.
@@ -321,18 +332,18 @@
         tile.style.setProperty('--gy', ((e.clientY - r.top) / r.height * 100).toFixed(1) + '%');
       });
     });
-    var btn = document.querySelector('.btn');
-    if (btn) {
+    [].forEach.call(document.querySelectorAll('.btn'), function (btn) {
       btn.addEventListener('pointermove', function (e) {
         var r = btn.getBoundingClientRect();
         btn.style.translate = ((e.clientX - r.left - r.width / 2) * .22).toFixed(1) + 'px ' + ((e.clientY - r.top - r.height / 2) * .3).toFixed(1) + 'px';
       });
       btn.addEventListener('pointerleave', function () { btn.style.translate = ''; });
-    }
+    });
   }
 
-  var dock = document.querySelector('.dock');
-  if (dock) new IntersectionObserver(function (e, o) { if (e[0].isIntersecting) { dock.classList.add('live'); o.disconnect(); } }, { threshold: .3 }).observe(dock);
+  [].forEach.call(document.querySelectorAll('.dock, .steps'), function (d) {
+    new IntersectionObserver(function (e, o) { if (e[0].isIntersecting) { d.classList.add('live'); o.disconnect(); } }, { threshold: .3 }).observe(d);
+  });
   var slot = document.querySelector('.slot');
   if (slot) slot.addEventListener('click', function () { var r = slot.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.width / 2, 40); });
 

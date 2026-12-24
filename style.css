@@ -888,3 +888,4 @@ html.js:not(.still) .steps.live :is(h3, p) { animation: stepIn .6s var(--out) ca
 .apps > li.on .info :focus-visible, .apps > li.on .tile :focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; box-shadow: 0 0 0 3px var(--bg); }
 /* The lines that explain the work and the steps stay easy to read over the painted background. */
 .make .line, .steps .line, .pitch .note { color: color-mix(in srgb, var(--ink) 78%, transparent); }
+.band .cell i { font-style: normal; } /* SUDOKU stands upright, as in the app */

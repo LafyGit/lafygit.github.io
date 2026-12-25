@@ -891,8 +891,7 @@ html.js:not(.still) .steps.live :is(h3, p) { animation: stepIn .6s var(--out) ca
 .band .cell i { font-style: normal; } /* SUDOKU stands upright, as in the app */
 
 /* What I can make: short lists instead of a sentence */
-.make .can { display: flex; flex-wrap: wrap; gap: 7px; list-style: none; margin: 14px 0 4px; padding: 0; }
-.make .can li { display: block; padding: 8px 13px; border-radius: 99px; background: rgba(255, 255, 255, .55); color: var(--ink); font-size: 14px; line-height: 1.35; }
+.make .does { margin: 10px 0 4px; max-width: 34ch; font-size: 17px; line-height: 1.55; text-wrap: pretty; color: color-mix(in srgb, var(--ink) 82%, transparent); }
 .pitch .cta { max-width: none; }
 /* The steps act themselves out (scene.js draws them); the pictures are what shows without 3D or with reduced motion. */
 .steps li { grid-template-rows: calc(236px * var(--s)) auto 1fr; }
@@ -908,3 +907,14 @@ html.js:not(.still) .steps.live canvas { animation: stepUp .7s cubic-bezier(.2, 
   .steps :is(img, canvas) { grid-area: 1 / 2 / 3 / 3; width: 150px; height: 125px; margin: 0 0 -5px; justify-self: end; }
   .steps li::before { top: auto; } .steps li::after { top: auto; }
 }
+/* Strip logos: each drawn to the same visual size and centred on its ink, not its box */
+.band .rb-ob { --s: 15.6cqw; }
+.band .rb-fo { width: 64cqw; }
+.band .rb-lu { width: 74cqw !important; }
+.band .rb-jd { font-size: 27.5cqw; translate: 0 -3.2cqw; }
+.band .rb-kr { font-size: 19cqw; }
+.band .rb-sud { font-size: 9.9cqw; }
+.band .rb-sq { font-size: 4.4cqw; margin-top: 2.2cqw; color: #64748b; }
+.band .rb-mi { font-size: 17.6cqw; }
+.band .rb-ph { font-size: 16.2cqw; translate: 0 -1.4cqw; }
+.band .rb-ko { width: 53cqw; }

@@ -513,20 +513,61 @@ html[lang="ar"] .pitch .lead { letter-spacing: 0; line-height: 1.6; }
 .copy .c-done, .copy.done .c-idle { display: none; }
 .copy.done .c-done { display: inline; }
 
-/* Freelance certificate: a stamp that lands once, then the details a client can check. */
-.lic { display: flex; align-items: flex-start; gap: 16px; margin-top: 30px; }
+/* Freelance certificate. The stamp lands, the ink splashes, the tick draws, the words follow and the
+   number rolls into place. It plays once; tapping the stamp stamps it again. Reduced motion shows it finished. */
+.lic { --hit: .26s; display: flex; align-items: flex-start; gap: 16px; margin-top: 30px; }
 .lic p { margin: 0; max-width: 24em; font-size: 16px; line-height: 1.6; text-wrap: pretty; }
 .lic strong { display: block; font-size: 18px; font-weight: 700; }
 .lic .what, .lic .no { display: block; color: color-mix(in srgb, var(--ink) 78%, transparent); }
 .lic .num { color: var(--ink); font-weight: 600; white-space: nowrap; -webkit-user-select: all; user-select: all; }
-.lic a { color: var(--ink); font-weight: 600; white-space: nowrap; margin-inline-start: 8px; text-underline-offset: 4px; text-decoration-thickness: 1px; }
-.seal { flex: none; fill: #178255; rotate: -8deg; }
+.lic a { display: inline-block; color: var(--ink); font-weight: 600; white-space: nowrap; margin-inline-start: 8px; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.seal-b { position: relative; flex: none; display: block; width: 58px; height: 58px; padding: 0; border: 0; background: none; color: inherit; -webkit-tap-highlight-color: transparent; }
+.seal-b:enabled { cursor: pointer; }
+.seal-b:focus-visible { outline: 2px solid var(--ink); outline-offset: 5px; border-radius: 50%; }
+.seal { display: block; width: 100%; height: 100%; overflow: visible; fill: #178255; rotate: -8deg; }
+.seal .edge { transform-origin: 26px 26px; }
 .seal .tick { fill: none; stroke: #fff; stroke-width: 4.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 26; }
-html.js:not(.still) .lic:not(.live) .seal { opacity: 0; }
-html.js:not(.still) .lic.live .seal { animation: stampIn .5s cubic-bezier(.3, 1.5, .5, 1) both .15s; }
-html.js:not(.still) .lic.live .tick { animation: tickIn .4s var(--out) both .5s; }
-@keyframes stampIn { from { opacity: 0; scale: 1.9; rotate: 14deg; } }
+.splash { position: absolute; inset: -60%; width: 220%; height: 220%; fill: none; stroke: #178255; stroke-linecap: round; pointer-events: none; }
+.splash circle { stroke-width: 3; opacity: 0; transform-origin: 50px 50px; }
+.splash path { stroke-width: 2.4; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; }
+.lic.wait .seal, .lic.wait p > * { opacity: 0; }
+.lic.on .edge { animation: sealTurn 3s linear infinite; }
+.lic.hit .seal { animation: stampHit .66s both; }
+.lic.hit .tick { animation: tickIn .38s var(--out) both .44s; }
+.lic.again { --hit: .3s; }
+.lic.again .seal { animation: stampAgain .62s both; }
+.lic.hit .splash circle, .lic.again .splash circle { animation: splashRing .62s var(--out) forwards var(--hit); }
+.lic.hit .splash path, .lic.again .splash path { animation: splashRay .5s var(--out) forwards var(--hit); }
+.lic.hit p, .lic.again p { animation: licJolt .24s var(--hit); }
+.lic.live .ttl { animation: ttlIn .7s var(--out) both .36s; }
+html[lang="ar"] .lic.live .ttl { animation-name: ttlInAr; }
+.lic.live .what { animation: lineIn .6s var(--out) both .5s; }
+.lic.live .no { animation: lineIn .6s var(--out) both .6s; }
+.lic.live .no a { animation: lineIn .5s var(--out) both 1.75s; }
+.num .d { position: relative; display: inline-block; color: transparent; clip-path: inset(0); }
+.num .reel { position: absolute; left: 0; right: 0; top: 0; color: var(--ink); font-style: normal; text-align: center; will-change: transform; }
+.num .reel b { display: block; font-weight: inherit; }
+/* The edge has twelve scallops, so one step of 30 degrees repeats without a jump. */
+@keyframes sealTurn { to { transform: rotate(30deg); } }
+@keyframes stampHit {
+  0% { opacity: 0; scale: 2.3; rotate: 14deg; animation-timing-function: cubic-bezier(.5, 0, .9, .5); }
+  12% { opacity: 1; }
+  40% { opacity: 1; scale: .88; rotate: -8deg; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
+  62% { scale: 1.07; } 82% { scale: .985; } 100% { scale: 1; rotate: -8deg; }
+}
+@keyframes stampAgain {
+  0% { scale: 1; rotate: -8deg; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
+  28% { scale: 1.42; rotate: 3deg; animation-timing-function: cubic-bezier(.5, 0, .9, .5); }
+  49% { scale: .86; rotate: -8deg; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
+  68% { scale: 1.07; } 85% { scale: .985; } 100% { scale: 1; rotate: -8deg; }
+}
 @keyframes tickIn { from { stroke-dashoffset: 26; } }
+@keyframes splashRing { from { opacity: .9; scale: .85; } to { opacity: 0; scale: 1.8; } }
+@keyframes splashRay { 0% { opacity: 1; stroke-dashoffset: 1; } 100% { opacity: 1; stroke-dashoffset: -1; } }
+@keyframes licJolt { 35% { translate: 0 4px; } 70% { translate: 0 -1px; } }
+@keyframes ttlIn { from { clip-path: inset(-20% 100% -20% 0); } to { clip-path: inset(-20% -2% -20% 0); } }
+@keyframes ttlInAr { from { clip-path: inset(-20% 0 -20% 100%); } to { clip-path: inset(-20% 0 -20% -2%); } }
+@keyframes lineIn { from { opacity: 0; translate: 0 10px; } }
 
 /* ── Footer ───────────────────────────── */
 .foot {

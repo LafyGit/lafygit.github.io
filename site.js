@@ -349,9 +349,37 @@
     });
   }
 
-  [].forEach.call(document.querySelectorAll('.dock, .steps, .lic'), function (d) {
+  [].forEach.call(document.querySelectorAll('.dock, .steps'), function (d) {
     new IntersectionObserver(function (e, o) { if (e[0].isIntersecting) { d.classList.add('live'); o.disconnect(); } }, { threshold: .3 }).observe(d);
   });
+  // The certificate: stamp, splash, tick, words, then the number rolls in like a counter. Tapping the stamp repeats the stamp.
+  var lic = document.querySelector('.lic');
+  if (lic) {
+    var sealB = lic.querySelector('.seal-b'), rays = '';
+    for (var ray = 0; ray < 12; ray++) rays += '<path pathLength="1" d="M50 24V8" transform="rotate(' + (ray * 30 + 15) + ' 50 50)"/>';
+    sealB.insertAdjacentHTML('afterbegin', '<svg class="splash" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="24"/>' + rays + '</svg>');
+    sealB.disabled = false;
+    sealB.addEventListener('click', function () { lic.classList.remove('hit', 'again'); void lic.offsetWidth; lic.classList.add('again'); });
+    lic.classList.add('wait');
+    new IntersectionObserver(function (e) {
+      var on = e[0].isIntersecting; lic.classList.toggle('on', on);
+      if (!on || !lic.classList.contains('wait')) return;
+      lic.classList.remove('wait'); lic.classList.add('live', 'hit');
+      rollIn(lic.querySelector('.num'), 640, function () { lic.classList.remove('live'); });
+    }, { threshold: .55 }).observe(lic);
+  }
+  function rollIn(el, delay, done) { // each digit is a small reel; the real text stays in place underneath, so nothing shifts
+    var txt = el.textContent, i = 0, last = null;
+    el.innerHTML = txt.replace(/\d/g, function (n) {
+      var reel = '', from = 9 + i; for (var c = from; c > 0; c--) reel += '<b>' + ((+n + 10 * 3 - c) % 10) + '</b>'; i++;
+      return '<span class="d">' + n + '<i class="reel" aria-hidden="true">' + reel + '<b>' + n + '</b></i></span>';
+    });
+    [].forEach.call(el.querySelectorAll('.reel'), function (r, k) {
+      var n = r.children.length;
+      last = r.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(' + (-(n - 1) / n * 100) + '%)' }], { duration: 620 + k * 90, delay: delay, easing: 'cubic-bezier(.2, .8, .2, 1)', fill: 'both' });
+    });
+    if (last) last.onfinish = function () { el.textContent = txt; done(); };
+  }
   var slot = document.querySelector('.slot');
   if (slot) slot.addEventListener('click', function () { var r = slot.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.width / 2, 40); });
 

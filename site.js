@@ -349,7 +349,7 @@
     });
   }
 
-  [].forEach.call(document.querySelectorAll('.dock, .steps'), function (d) {
+  [].forEach.call(document.querySelectorAll('.dock, .steps, .lic'), function (d) {
     new IntersectionObserver(function (e, o) { if (e[0].isIntersecting) { d.classList.add('live'); o.disconnect(); } }, { threshold: .3 }).observe(d);
   });
   var slot = document.querySelector('.slot');

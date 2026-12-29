@@ -513,6 +513,20 @@ html[lang="ar"] .pitch .lead { letter-spacing: 0; line-height: 1.6; }
 .copy .c-done, .copy.done .c-idle { display: none; }
 .copy.done .c-done { display: inline; }
 
+/* Freelance certificate: a stamp that lands once, then the details a client can check. */
+.lic { display: flex; align-items: flex-start; gap: 16px; margin-top: 30px; }
+.lic p { margin: 0; max-width: 24em; font-size: 16px; line-height: 1.6; text-wrap: pretty; }
+.lic strong { display: block; font-size: 18px; font-weight: 700; }
+.lic .what, .lic .no { display: block; color: color-mix(in srgb, var(--ink) 78%, transparent); }
+.lic .num { color: var(--ink); font-weight: 600; white-space: nowrap; -webkit-user-select: all; user-select: all; }
+.lic a { color: var(--ink); font-weight: 600; white-space: nowrap; margin-inline-start: 8px; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.seal { flex: none; fill: #178255; rotate: -8deg; }
+.seal .tick { fill: none; stroke: #fff; stroke-width: 4.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 26; }
+html.js:not(.still) .lic:not(.live) .seal { opacity: 0; }
+html.js:not(.still) .lic.live .seal { animation: stampIn .5s cubic-bezier(.3, 1.5, .5, 1) both .15s; }
+html.js:not(.still) .lic.live .tick { animation: tickIn .4s var(--out) both .5s; }
+@keyframes stampIn { from { opacity: 0; scale: 1.9; rotate: 14deg; } }
+@keyframes tickIn { from { stroke-dashoffset: 26; } }
 
 /* ── Footer ───────────────────────────── */
 .foot {

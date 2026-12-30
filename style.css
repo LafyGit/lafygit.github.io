@@ -892,6 +892,7 @@ h2, h3, .lead { text-wrap: balance; } .who, .line, .foot p, .pitch, .more p { te
   .scene { width: auto; max-width: none; margin: -14px calc(var(--pad) * -.6) 0; aspect-ratio: 1 / 1.2; }
   .scene canvas, .scene img { top: -4%; }
   .svc-b { background: rgba(255, 255, 255, .62); } .svc button { padding: 13px 20px; font-size: 15px; }
+  html[lang="ar"] .svc button { padding-inline: clamp(6px, 3.4vw, 20px); font-size: clamp(12.5px, 3.85vw, 15px); white-space: nowrap; } /* the longest Arabic label stays on one line */
   .floor .band { margin-inline: calc(var(--pad) * -1); }
   .make .spec { aspect-ratio: 16 / 10; } .make { gap: 36px; }
   .btn { display: block; width: 100%; text-align: center; box-sizing: border-box; } .apps .btn { width: auto; display: inline-block; }
@@ -907,7 +908,6 @@ main { overflow-x: clip; } main p { text-wrap: pretty; }
 .cta .btn { margin-top: 0; }
 .btn.plain { padding: 15px 24px; border: 2px solid var(--ink); background: none; color: var(--ink); }
 .btn.plain:hover { background: var(--ink); color: #fff; }
-.intro .note { max-width: 32em; margin-top: 16px; color: var(--ink); }
 .proof .swap, .proof a { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 .proof .swap:hover, .proof a:hover { text-decoration-thickness: 2px; }
 .apps .line b { display: block; margin-top: 8px; font-weight: 700; }

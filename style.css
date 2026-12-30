@@ -730,7 +730,6 @@ html[dir="rtl"] .dev .ctl .next span { rotate: 45deg; translate: 2px 0; }
 .b2 { right: -20vmax; top: 30vh; background: #2fa27a; border-radius: 58% 42% 37% 63% / 52% 61% 39% 48%; }
 .b3 { left: 18vw; bottom: -30vmax; background: #4f7fd6; opacity: .22; }
 
-.top .talk { margin-inline-start: auto; margin-inline-end: 22px; font-weight: 700; color: inherit; text-underline-offset: 5px; }
 .apps .line { min-height: 2lh; }
 
 /* ── The stage: one app at a time, filling the width ── */
@@ -938,7 +937,6 @@ html.js:not(.still) .steps.live :is(h3, p) { animation: stepIn .6s var(--out) ca
   .cta .btn { flex: 1 1 100%; padding-block: 16px; } .cta .btn.plain { padding-block: 14px; }
 }
 .dock .app .lbl { white-space: normal; overflow: visible; line-height: 1.25; }
-.top .talk { padding: 8px 0; }
 /* Keyboard focus shows on every stage colour: a ring in the stage's text colour, with a gap in its background colour. */
 .apps > li.on .info :focus-visible, .apps > li.on .tile :focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; box-shadow: 0 0 0 3px var(--bg); }
 /* The lines that explain the work and the steps stay easy to read over the painted background. */
